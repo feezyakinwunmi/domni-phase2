@@ -68,7 +68,7 @@ export function TicketDesignPicker({ templates, value, plan, onChange }: Props) 
               <div className="flex items-center justify-between gap-1 px-2 py-1.5">
                 <span className="truncate text-xs font-medium text-slate-700">{template.name}</span>
                 {template.isPremium && (
-                  <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700">PRO</span>
+                  <span className="rounded-[10px] bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700">PRO</span>
                 )}
               </div>
 
@@ -79,7 +79,7 @@ export function TicketDesignPicker({ templates, value, plan, onChange }: Props) 
               )}
 
               {active && (
-                <div className="absolute right-1.5 top-1.5 rounded-full bg-violet-600 px-2 py-0.5 text-[9px] font-semibold text-white">
+                <div className="absolute right-1.5 top-1.5 rounded-[10px] bg-violet-600 px-2 py-0.5 text-[9px] font-semibold text-white">
                   Selected
                 </div>
               )}

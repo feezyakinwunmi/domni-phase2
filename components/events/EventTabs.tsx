@@ -46,7 +46,7 @@ export function EventTabs({
 
   return (
     <div id="event-tabs" className="scroll-mt-24">
-      <div role="tablist" aria-label="Ways to take part" className="inline-flex rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+      <div role="tablist" aria-label="Ways to take part" className="grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-200/60 p-1 sm:inline-grid sm:w-auto">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -56,8 +56,8 @@ export function EventTabs({
             aria-controls={`panel-${t.id}`}
             onClick={() => select(t.id)}
             className={cn(
-              "flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition sm:px-5",
-              tab === t.id ? "bg-ink-800 text-white shadow" : "text-slate-500 hover:text-ink-800"
+              "flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm transition-colors sm:px-5",
+              tab === t.id ? "bg-white font-medium text-ink-800 shadow-soft" : "text-slate-500 hover:text-ink-800"
             )}
           >
             <t.icon className="h-4 w-4" />

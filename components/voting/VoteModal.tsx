@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, Minus, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { initializeVotePayment, verifyVotePurchase } from "@/lib/actions/voting";
 import { formatNaira } from "@/lib/format";
 import { useSubmitLock } from "@/lib/use-submit-lock";
+import { ensurePaystack, PAYSTACK_UNAVAILABLE } from "@/lib/paystack-client";
 
 interface VoteModalProps {
   nomineeId: string;
@@ -65,8 +65,8 @@ export function VoteModal({ nomineeId, nomineeName, pricePerVoteKobo, disabled }
         setSuccess(res.message);
         return setLoading(false);
       }
-      if (!window.PaystackPop) {
-        setError("The payment window is still loading. Please try again in a moment.");
+      if (!(await ensurePaystack()) || !window.PaystackPop) {
+        setError(PAYSTACK_UNAVAILABLE);
         return setLoading(false);
       }
 
@@ -92,7 +92,6 @@ export function VoteModal({ nomineeId, nomineeName, pricePerVoteKobo, disabled }
 
   return (
     <>
-      {!isFree && <Script src="https://js.paystack.co/v1/inline.js" strategy="lazyOnload" />}
 
       <Button onClick={() => setOpen(true)} disabled={disabled}>
         {disabled ? "Closed" : "Vote"}
@@ -103,7 +102,7 @@ export function VoteModal({ nomineeId, nomineeName, pricePerVoteKobo, disabled }
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">Vote for {nomineeName}</h2>
+                <h2 className="text-xl font-semibold text-slate-900">Vote for {nomineeName}</h2>
                 <p className="mt-1 text-sm text-slate-500">
                   {isFree ? "One free vote per email." : `${formatNaira(pricePerVoteKobo)} per vote`}
                 </p>
@@ -161,7 +160,7 @@ export function VoteModal({ nomineeId, nomineeName, pricePerVoteKobo, disabled }
                           key={n}
                           type="button"
                           onClick={() => setQuantity(n)}
-                          className={`rounded-full px-3 py-1 text-xs font-medium ${quantity === n ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                          className={`rounded-md px-3 py-1 text-xs font-medium ${quantity === n ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                         >
                           {n}
                         </button>
@@ -173,7 +172,7 @@ export function VoteModal({ nomineeId, nomineeName, pricePerVoteKobo, disabled }
                 {!isFree && (
                   <div className="flex items-center justify-between rounded-2xl bg-slate-50 p-4">
                     <span className="text-slate-500">Total</span>
-                    <span className="text-xl font-bold text-slate-900">{formatNaira(pricePerVoteKobo * quantity)}</span>
+                    <span className="text-xl font-semibold text-slate-900">{formatNaira(pricePerVoteKobo * quantity)}</span>
                   </div>
                 )}
 

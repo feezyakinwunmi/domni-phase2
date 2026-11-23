@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Script from "next/script";
 import { Button } from "@/components/ui/button";
 import { initiateProUpgrade, verifyProUpgrade } from "@/lib/actions/plan";
+import { ensurePaystack, PAYSTACK_UNAVAILABLE } from "@/lib/paystack-client";
 
 export function UpgradeProButton() {
   const [loading, setLoading] = useState(false);
@@ -20,8 +20,8 @@ export function UpgradeProButton() {
         return;
       }
 
-      if (!window.PaystackPop) {
-        alert("Payment is still loading, please try again in a moment.");
+      if (!(await ensurePaystack()) || !window.PaystackPop) {
+        alert(PAYSTACK_UNAVAILABLE);
         setLoading(false);
         return;
       }
@@ -52,9 +52,7 @@ export function UpgradeProButton() {
   }
 
   return (
-    <>
-      <Script src="https://js.paystack.co/v1/inline.js" strategy="lazyOnload" />
-      <Button onClick={handleUpgrade} disabled={loading}>
+    <><Button onClick={handleUpgrade} disabled={loading}>
         {loading ? "Please wait..." : "Upgrade to Pro"}
       </Button>
     </>

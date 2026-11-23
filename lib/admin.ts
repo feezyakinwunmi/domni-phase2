@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -6,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth";
  * An admin is a profile with role ADMIN, or an email listed in ADMIN_EMAILS
  * (comma-separated) — the env list is how the first admin gets in.
  */
-export async function getAdmin() {
+export const getAdmin = cache(async () => {
   const user = await getCurrentUser();
   if (!user) return null;
 
@@ -25,7 +26,7 @@ export async function getAdmin() {
     return { id: user.id, email, name: profile?.fullName ?? email };
   }
   return null;
-}
+});
 
 /** For admin pages: 404 (not 403) so the panel's existence isn't revealed. */
 export async function requireAdminPage() {

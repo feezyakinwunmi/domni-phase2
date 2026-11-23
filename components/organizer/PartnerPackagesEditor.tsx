@@ -193,7 +193,7 @@ export function PartnerPackagesEditor({ packages, onChange, tabLabel, onTabLabel
           const Icon = CATEGORY_ICONS[cat];
           return (
             <div key={cat} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                 <Icon className="h-3.5 w-3.5" /> {CATEGORY_META[cat].label}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -243,7 +243,7 @@ export function PartnerPackagesEditor({ packages, onChange, tabLabel, onTabLabel
                   />
                   <span className="hidden whitespace-nowrap text-xs font-medium text-slate-500 sm:inline">{priceSummary(pkg)}</span>
                   {pkg.quantityTaken > 0 && (
-                    <span className="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 sm:inline">{pkg.quantityTaken} booked</span>
+                    <span className="hidden rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 sm:inline">{pkg.quantityTaken} booked</span>
                   )}
                   <button
                     type="button"

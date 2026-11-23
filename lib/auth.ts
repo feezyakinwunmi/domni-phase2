@@ -1,14 +1,26 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/errors";
 
-export async function getCurrentUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-}
+/**
+ * The signed-in user, checked against Supabase once per request.
+ * cache() dedupes it, so layouts, pages and getAdmin() share one network call.
+ */
+export const getCurrentUser = cache(async () => {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    // Only accounts that proved they own their email count as signed in.
+    if (!user || !user.email_confirmed_at) return null;
+    return user;
+  } catch {
+    // Auth server unreachable: treat as signed out instead of crashing the page.
+    return null;
+  }
+});
 
 /**
  * Resolves the signed-in user and confirms they own `eventId`.

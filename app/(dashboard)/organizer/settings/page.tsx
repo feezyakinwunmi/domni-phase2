@@ -68,7 +68,7 @@ export default async function OrganizerSettingsPage() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink-800">Settings</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink-800">Settings</h1>
         <p className="mt-1.5 text-sm text-slate-500">Your profile, how you get paid, and your plan.</p>
       </div>
 
@@ -114,7 +114,7 @@ export default async function OrganizerSettingsPage() {
                 <p className="text-xl font-semibold text-ink-800">Free plan</p>
               </div>
               <div className="text-right">
-                <p className="font-display text-3xl font-bold text-violet-600">₦5,000</p>
+                <p className="font-display text-3xl font-semibold text-violet-600">₦5,000</p>
                 <p className="text-xs text-slate-500">per month</p>
               </div>
             </div>

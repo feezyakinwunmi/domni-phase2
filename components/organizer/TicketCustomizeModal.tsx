@@ -26,7 +26,7 @@ const PALETTES: { name: string; accent: string; secondary: string }[] = [
 
 const FONTS: { value: TicketFont; label: string; className: string }[] = [
   { value: "default", label: "Clean", className: "font-body" },
-  { value: "display", label: "Bold", className: "font-display font-bold tracking-tight" },
+  { value: "display", label: "Bold", className: "font-display font-semibold tracking-tight" },
   { value: "serif", label: "Elegant", className: "font-serif" },
   { value: "mono", label: "Technical", className: "font-mono" },
 ];
@@ -67,7 +67,7 @@ interface Props {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{title}</p>
+      <p className="mb-2 text-[11px] font-semibold text-slate-400">{title}</p>
       {children}
     </section>
   );
@@ -120,10 +120,10 @@ export function TicketCustomizeModal({ value, templateKey, sample, onSave, onClo
 
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-4" role="dialog" aria-modal="true" aria-label="Ticket design studio">
-      <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div>
-            <h2 className="text-lg font-bold text-ink-800">Design studio</h2>
+            <h2 className="text-lg font-semibold text-ink-800">Design studio</h2>
             <p className="text-xs text-slate-500">Changes preview live. Nothing is saved until you click Apply.</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-slate-100" aria-label="Close">
@@ -272,7 +272,7 @@ export function TicketCustomizeModal({ value, templateKey, sample, onSave, onClo
               <Input value={draft.headline ?? ""} maxLength={32} placeholder="Uses the design's default" onChange={(e) => set({ headline: e.target.value })} />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {HEADLINE_IDEAS.map((h) => (
-                  <button key={h} type="button" onClick={() => set({ headline: h })} className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] text-slate-600 hover:bg-violet-100 hover:text-violet-700">
+                  <button key={h} type="button" onClick={() => set({ headline: h })} className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] text-slate-600 hover:bg-violet-100 hover:text-violet-700">
                     {h}
                   </button>
                 ))}

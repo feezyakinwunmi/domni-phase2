@@ -5,7 +5,7 @@ import { PhotoField } from "./PhotoField";
 import type { RegistrationFieldDef } from "@/lib/event-details";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-ink-800 placeholder:text-slate-400 focus:border-violet-400";
+  "h-11 w-full rounded-[10px] border border-slate-200 bg-white px-3.5 text-sm text-ink-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10";
 
 function FieldShell({
   id,
@@ -28,7 +28,7 @@ function FieldShell({
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-500">
+        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-red-600">
           {error}
         </p>
       )}
@@ -71,7 +71,7 @@ export function RegistrationFields({
   idPrefix = "reg",
   previewOnly = false,
 }: RegistrationFieldsProps) {
-  const errorClass = (key: string) => (errors[key] ? "border-red-300 focus:border-red-400" : "");
+  const errorClass = (key: string) => (errors[key] ? "border-red-400 focus:border-red-500 focus:ring-red-500/10" : "");
 
   return (
     <div className="space-y-4">
@@ -150,7 +150,7 @@ export function RegistrationFields({
                   <label
                     key={opt}
                     className={cn(
-                      "cursor-pointer rounded-xl border px-4 py-2.5 text-sm transition",
+                      "flex min-h-[44px] cursor-pointer items-center rounded-[10px] border px-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-violet-500",
                       value === opt
                         ? "border-violet-500 bg-violet-50 text-violet-700"
                         : "border-slate-200 text-slate-600 hover:border-slate-300"
@@ -181,7 +181,7 @@ export function RegistrationFields({
                     <label
                       key={opt}
                       className={cn(
-                        "cursor-pointer rounded-xl border px-4 py-2.5 text-sm transition",
+                        "flex min-h-[44px] cursor-pointer items-center rounded-[10px] border px-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-violet-500",
                         on ? "border-violet-500 bg-violet-50 text-violet-700" : "border-slate-200 text-slate-600 hover:border-slate-300"
                       )}
                     >
@@ -193,7 +193,7 @@ export function RegistrationFields({
                           onAnswerChange(field.id, (on ? picked.filter((p) => p !== opt) : [...picked, opt]).join(", "))
                         }
                       />
-                      {on ? "✓ " : ""}
+                      
                       {opt}
                     </label>
                   );

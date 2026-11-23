@@ -22,6 +22,7 @@ import { toDateTimeLocal } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { uploadEventCover } from "@/lib/supabase/storage";
 import { useSubmitLock } from "@/lib/use-submit-lock";
+import { useRenderedUserId } from "@/components/auth/AccountGuard";
 
 // Shape of the event the edit page passes in (Prisma row + relations).
 export interface EventFormInitialData {
@@ -283,6 +284,7 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
   }
 
   const lock = useSubmitLock();
+  const renderedUserId = useRenderedUserId();
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     void lock(submitImpl);
@@ -317,7 +319,7 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
       }
 
       const payload = buildPayload(cover);
-      const result = isEdit ? await updateEvent(initialData.id, payload) : await createEvent(payload);
+      const result = isEdit ? await updateEvent(initialData.id, payload) : await createEvent(payload, renderedUserId);
 
       if (!result.ok) {
         setSubmitting(false);
@@ -350,7 +352,7 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
       }}
     >
       <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Event details</p>
+        <p className="text-xs font-semibold text-slate-400">Event details</p>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -424,7 +426,7 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
         </div>
 
         <div className="mt-6 border-t border-slate-100 pt-5">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Labels & extra info</p>
+          <p className="mb-3 text-xs font-semibold text-slate-400">Labels & extra info</p>
           <EventDetailsEditor
             details={details}
             onDetailsChange={(patch) => setDetails((d) => ({ ...d, ...patch }))}
@@ -438,7 +440,7 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Sections & tickets</p>
+          <p className="text-xs font-semibold text-slate-400">Sections & tickets</p>
           <Button type="button" variant="secondary" size="sm" onClick={() => setSections((s) => [...s, emptySection()])}>
             <Plus size={14} /> Add section
           </Button>
@@ -488,7 +490,7 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
       )}
 
       <div className="sticky bottom-4 z-10 flex justify-end">
-        <Button type="submit" disabled={submitting} className="shadow-lg">
+        <Button type="submit" size="lg" disabled={submitting} className="w-full shadow-float sm:w-auto">
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           {submitting ? "Saving…" : isEdit ? "Save changes" : "Create event"}
         </Button>

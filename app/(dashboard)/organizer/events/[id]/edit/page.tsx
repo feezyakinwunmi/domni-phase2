@@ -42,7 +42,7 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-violet-600">Edit event</p>
-          <h1 className="mt-1 text-3xl font-bold text-slate-900">{event.title}</h1>
+          <h1 className="mt-1 text-3xl font-semibold text-slate-900">{event.title}</h1>
         </div>
 
         <Link

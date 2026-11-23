@@ -6,7 +6,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-ink-800 md:text-3xl">{title}</h1>
+        <h1 className="font-display text-2xl font-medium tracking-[-0.01em] text-ink-800 md:text-[28px]">{title}</h1>
         {description && <p className="mt-1.5 text-sm text-slate-500">{description}</p>}
       </div>
       {actions}
@@ -28,8 +28,8 @@ export function StatTile({
   return (
     <div className={cn("rounded-2xl border bg-white p-5", tone === "warning" ? "border-amber-200" : "border-slate-200")}>
       <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink-800">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      <p className="mt-2 font-display text-[28px] font-medium leading-none tabular-nums text-ink-800">{value}</p>
+      {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
     </div>
   );
 }
@@ -39,7 +39,7 @@ export function Card({ title, action, children, className }: { title?: string; a
     <section className={cn("rounded-2xl border border-slate-200 bg-white", className)}>
       {title && (
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 className="font-semibold text-ink-800">{title}</h2>
+          <h2 className="text-[15px] font-medium text-ink-800">{title}</h2>
           {action}
         </div>
       )}
@@ -49,16 +49,16 @@ export function Card({ title, action, children, className }: { title?: string; a
 }
 
 const BADGE_TONES: Record<string, string> = {
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  amber: "bg-amber-50 text-amber-700 ring-amber-600/20",
-  red: "bg-red-50 text-red-700 ring-red-600/20",
-  violet: "bg-violet-50 text-violet-700 ring-violet-600/20",
-  slate: "bg-slate-50 text-slate-600 ring-slate-500/20",
-  blue: "bg-sky-50 text-sky-700 ring-sky-600/20",
+  green: "bg-emerald-50 text-emerald-700",
+  amber: "bg-amber-50 text-amber-700",
+  red: "bg-red-50 text-red-700",
+  violet: "bg-violet-50 text-violet-700",
+  slate: "bg-slate-100 text-slate-600",
+  blue: "bg-sky-50 text-sky-700",
 };
 
 export function Badge({ tone = "slate", children }: { tone?: keyof typeof BADGE_TONES; children: React.ReactNode }) {
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset", BADGE_TONES[tone])}>{children}</span>;
+  return <span className={cn("inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium", BADGE_TONES[tone])}>{children}</span>;
 }
 
 export const STATUS_TONE: Record<string, keyof typeof BADGE_TONES> = {
@@ -85,7 +85,7 @@ export function Table({ head, children, empty }: { head: React.ReactNode[]; chil
     <div className="overflow-x-auto">
       <table className="min-w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-100 text-left text-xs uppercase tracking-wide text-slate-400">
+          <tr className="border-b border-slate-100 text-left text-xs text-slate-400">
             {head.map((h, i) => (
               <th key={i} className="whitespace-nowrap px-5 py-3 font-medium">
                 {h}

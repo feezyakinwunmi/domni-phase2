@@ -38,7 +38,7 @@ function Avatar({ name, organizer, small }: { name: string; organizer?: boolean;
       className={cn(
         "flex flex-shrink-0 items-center justify-center rounded-full font-semibold",
         small ? "h-7 w-7 text-[11px]" : "h-9 w-9 text-xs",
-        organizer ? "bg-domni-gradient text-white" : tint(name)
+        organizer ? "bg-violet-500 text-white" : tint(name)
       )}
       aria-hidden="true"
     >
@@ -167,7 +167,7 @@ export function EventCommentsSheet({ eventId, eventTitle, count, variant = "card
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span className="text-sm font-semibold text-ink-800">{c.name}</span>
               {c.isOrganizer && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-violet-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                   <BadgeCheck className="h-3 w-3" /> Organizer
                 </span>
               )}
@@ -226,7 +226,7 @@ export function EventCommentsSheet({ eventId, eventTitle, count, variant = "card
           </span>
         </button>
       ) : (
-        <div className="flex flex-col items-start gap-4 rounded-3xl border border-slate-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-50">
               <MessageCircle className="h-5 w-5 text-violet-600" />
@@ -239,7 +239,7 @@ export function EventCommentsSheet({ eventId, eventTitle, count, variant = "card
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-ink-800 px-5 text-sm font-semibold text-white hover:bg-ink-700"
+            className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-ink-800 px-5 text-sm font-semibold text-white hover:bg-ink-700"
           >
             {total === 0 ? "Ask a question" : "View discussion"}
           </button>
@@ -259,7 +259,7 @@ export function EventCommentsSheet({ eventId, eventTitle, count, variant = "card
 
             <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
               <div className="min-w-0">
-                <h2 className="text-lg font-bold text-ink-800">Discussion</h2>
+                <h2 className="text-lg font-semibold text-ink-800">Discussion</h2>
                 <p className="truncate text-sm text-slate-500">
                   {eventTitle} · {label}
                 </p>
@@ -274,7 +274,7 @@ export function EventCommentsSheet({ eventId, eventTitle, count, variant = "card
                 <div className="flex flex-col items-center py-16 text-center">
                   <AlertCircle className="h-8 w-8 text-red-400" />
                   <p className="mt-3 text-sm text-slate-600">{loadError}</p>
-                  <button type="button" onClick={load} className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50">
+                  <button type="button" onClick={load} className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50">
                     <RefreshCw className="h-4 w-4" /> Try again
                   </button>
                 </div>

@@ -1,74 +1,64 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Ticket, QrCode, Vote, BarChart3, Radio } from "lucide-react";
+import { Banknote, ClipboardList, Handshake, QrCode, Ticket, Vote } from "lucide-react";
 
 const features = [
   {
     icon: Ticket,
-    title: "Event Ticketing",
+    title: "Tickets in any shape",
     description:
-      "Build multi-section events with as many ticket types as you need — Early Bird, VIP, Table for 5, or anything you name yourself.",
+      "Early bird, VIP, table for six or a free RSVP. Nine ticket designs you can recolour, brand with your logo and download.",
+  },
+  {
+    icon: ClipboardList,
+    title: "Registration forms you write",
+    description:
+      "Rename any field, add your own questions and drag them into order. Ask for a photo and it prints on the ticket.",
   },
   {
     icon: QrCode,
-    title: "QR Check-in",
+    title: "Check-in from any phone",
     description:
-      "Every ticket carries a signed QR code. Scan at the door and get an instant valid, used, or void result — no spreadsheets.",
+      "Every ticket has its own QR code. Scan at the door and see valid, already used or not found straight away.",
   },
   {
     icon: Vote,
-    title: "Voting & Nominations",
+    title: "Paid and free voting",
     description:
-      "Launch a voting campaign, add nominees with photos, and set a price per vote in minutes.",
+      "Add nominees with photos, set a price per vote and share one link. The leaderboard moves as payments clear.",
   },
   {
-    icon: BarChart3,
-    title: "Organizer Analytics",
+    icon: Handshake,
+    title: "Sponsors and exhibitors",
     description:
-      "Revenue, tickets sold, and check-in rate on one screen — updated as it happens, not at the end of the night.",
+      "List stands per square metre, logo placements and sponsor tiers. Partners apply, you approve, they pay online.",
   },
   {
-    icon: Radio,
-    title: "Real-time Sales Tracking",
+    icon: Banknote,
+    title: "Paid to your bank",
     description:
-      "Watch sales and votes stream in live across every section and ticket type, powered by Supabase realtime.",
+      "Add your account once. Paystack splits every payment and settles your share directly to you, not through us.",
   },
 ];
 
 export function Features() {
   return (
-    <section id="features" className="bg-slate-50 py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="max-w-xl">
-          <p className="text-sm font-semibold uppercase tracking-wide text-violet-500">
-            Features
-          </p>
-          <h2 className="mt-3 font-display text-3xl font-bold text-ink-800 sm:text-4xl">
-            Everything an event needs, nothing it doesn't
-          </h2>
-        </div>
+    <section id="features" className="scroll-mt-16 bg-slate-50 py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <h2 className="max-w-[22ch] font-display text-3xl font-medium leading-tight tracking-[-0.02em] text-ink-800 md:text-[40px]">
+          Everything between the announcement and the last guest through the door
+        </h2>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature, i) => (
-            <motion.div
-              key={feature.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: i * 0.06 }}
-              className="group rounded-2xl border border-slate-100 bg-white p-6 shadow-soft transition-all hover:-translate-y-1 hover:shadow-glow"
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((f) => (
+            <div
+              key={f.title}
+              className="group rounded-2xl border border-slate-200 bg-white p-6 transition-[border-color,box-shadow] duration-200 hover:border-violet-200 hover:shadow-float"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-domni-gradient text-white">
-                <feature.icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-5 font-display text-lg font-semibold text-ink-800">
-                {feature.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                {feature.description}
-              </p>
-            </motion.div>
+              <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-violet-50 text-violet-600 transition-colors duration-200 group-hover:bg-violet-500 group-hover:text-white">
+                <f.icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+              </span>
+              <h3 className="mt-5 text-base font-medium text-ink-800">{f.title}</h3>
+              <p className="mt-2 text-[15px] leading-6 text-slate-500">{f.description}</p>
+            </div>
           ))}
         </div>
       </div>

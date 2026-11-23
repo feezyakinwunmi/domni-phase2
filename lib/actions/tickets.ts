@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { customAlphabet, nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 import { calculateSaleFees, type SaleFees } from "@/lib/billing/fees";
 import { splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
 import { isUuid, toUserMessage } from "@/lib/errors";
@@ -32,6 +33,8 @@ type TicketPurchaseMetadata = {
   split?: SplitParams;
   payoutMode?: "subaccount" | "manual";
   needsRefund?: boolean;
+  /** Signed-in account that placed the order, only when its own email matches. */
+  buyerId?: string | null;
 };
 
 export type PurchaseInput = {
@@ -127,17 +130,15 @@ async function issueTickets(opts: {
   fieldIds: string[];
   transactionId: string;
   photoUrl?: string | null;
+  /** Never looked up from the typed email: anyone can type anyone's email. */
+  ownerId?: string | null;
 }) {
-  const owner = await prisma.profile.findFirst({
-    where: { email: { equals: opts.email, mode: "insensitive" } },
-    select: { id: true },
-  });
 
   const tickets = Array.from({ length: opts.quantity }, () => ({
     id: randomUUID(),
     ticketTypeId: opts.ticketTypeId,
     transactionId: opts.transactionId,
-    ownerId: owner?.id ?? null,
+    ownerId: opts.ownerId ?? null,
     guestEmail: opts.email,
     guestName: opts.name,
     holderName: opts.name,
@@ -212,6 +213,12 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
 
     // FREE — issue immediately. A zero-amount transaction groups the order so
     // the success page can show every ticket, not just the first.
+    // Tickets belong to an account only when that account is signed in and
+    // ordering with its own email. Typing someone else's email never puts
+    // tickets (or their answers) into that person's account.
+    const viewer = await getCurrentUser();
+    const buyerId = viewer && (viewer.email ?? "").toLowerCase() === email ? viewer.id : null;
+
     if (ticketType.priceKobo === 0) {
       // Double-submit guard: the same person registering for the same ticket
       // seconds ago gets that order back instead of a second set of tickets.
@@ -234,7 +241,8 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
           status: "SUCCESSFUL",
           amountKobo: 0,
           reference,
-          metadata: { ticketTypeId: ticketType.id, quantity, email, name, answers },
+          userId: buyerId,
+          metadata: { ticketTypeId: ticketType.id, quantity, email, name, answers, buyerId },
         },
       });
 
@@ -248,6 +256,7 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
           fieldIds,
           transactionId: transaction.id,
           photoUrl: photoFromAnswers(fields, answers),
+          ownerId: buyerId,
         });
       } catch (err) {
         await prisma.transaction.update({ where: { id: transaction.id }, data: { status: "FAILED" } }).catch(() => {});
@@ -278,12 +287,14 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
         status: "PENDING",
         amountKobo: saleFees.subtotalKobo,
         reference,
+        userId: buyerId,
         metadata: {
           ticketTypeId: ticketType.id,
           quantity,
           email,
           name,
           answers,
+          buyerId,
           saleFees,
           split,
           payoutMode: split.subaccount ? "subaccount" : "manual",
@@ -373,6 +384,7 @@ export async function verifyTicketPurchase(reference: string): Promise<VerifyRes
         fieldIds: fields.map((f) => f.id),
         transactionId: transaction.id,
         photoUrl: photoFromAnswers(fields, answers),
+        ownerId: metadata.buyerId ?? null,
       });
     } catch (err) {
       if (err instanceof SoldOutError) {

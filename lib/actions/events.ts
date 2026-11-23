@@ -124,10 +124,12 @@ function eventData(data: CreateEventInput) {
   };
 }
 
-export async function createEvent(payload: unknown): Promise<ActionResult<{ eventId: string }>> {
+export async function createEvent(payload: unknown, expectedUserId?: string | null): Promise<ActionResult<{ eventId: string }>> {
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "You need to be logged in to create an event." };
+    // The form was rendered for one account but the browser is now logged into another (other tab).
+    if (expectedUserId && expectedUserId !== user.id) return { ok: false, error: "This page was opened for a different account. Another account is now logged in on this browser — reload the page and check you're on the right account before saving." };
 
     const checked = await parseAndAuthorize(payload, user.id);
     if (!checked.ok) return checked;

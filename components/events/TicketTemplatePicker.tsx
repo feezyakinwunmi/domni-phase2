@@ -54,7 +54,7 @@ export function TicketTemplatePicker({
 
   return (
     <div className="rounded-2xl border bg-white p-6">
-      <h2 className="text-lg font-bold">
+      <h2 className="text-lg font-semibold">
         Ticket Templates
       </h2>
 
@@ -77,10 +77,10 @@ export function TicketTemplatePicker({
                 )
               }
               className={`overflow-hidden rounded-2xl border transition ${
-                active
-                  ? "border-violet-600 ring-2 ring-violet-200"
-                  : "border-slate-200"
-              }`}
+ active
+ ? "border-violet-600 ring-2 ring-violet-200"
+ : "border-slate-200"
+ }`}
             >
               <div className="aspect-[3/5] w-full overflow-hidden bg-slate-100">
                 <div className="origin-top-left scale-[0.35]">
@@ -105,7 +105,7 @@ export function TicketTemplatePicker({
                 </div>
 
                 {active && (
-                  <div className="rounded-full bg-violet-600 px-3 py-1 text-xs text-white">
+                  <div className="rounded-md bg-violet-600 px-3 py-1 text-xs text-white">
                     Selected
                   </div>
                 )}

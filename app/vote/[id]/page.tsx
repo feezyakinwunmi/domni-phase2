@@ -41,18 +41,17 @@ export default async function VotePage({ params }: VotePageProps) {
     <main className="min-h-screen bg-slate-50">
       <Navbar />
 
-      <section className="relative overflow-hidden bg-ink-800 px-4 pb-14 pt-32 text-white">
-        <div className="pointer-events-none absolute inset-0 bg-domni-radial" aria-hidden="true" />
+      <section className="bg-ink-800 px-4 pb-12 pt-28 text-white sm:px-6 md:pt-32">
         <div className="relative mx-auto max-w-6xl">
           <span
-            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
-              open ? "bg-emerald-400/15 text-emerald-300" : upcoming ? "bg-amber-400/15 text-amber-300" : "bg-white/10 text-white/60"
-            }`}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-1 text-xs font-semibold ${
+ open ? "bg-emerald-400/15 text-emerald-300" : upcoming ? "bg-amber-400/15 text-amber-300" : "bg-white/10 text-white/60"
+ }`}
           >
             {open && <span className="h-2 w-2 animate-pulse-dot rounded-full bg-emerald-400" />}
             {open ? "Voting is live" : upcoming ? `Opens ${formatDateTime(campaign.startsAt)}` : "Voting has closed"}
           </span>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-bold tracking-tight md:text-5xl">{campaign.title}</h1>
+          <h1 className="mt-4 max-w-3xl font-display text-[34px] font-medium leading-tight tracking-[-0.02em] md:text-5xl">{campaign.title}</h1>
           {campaign.description && <p className="mt-4 max-w-2xl whitespace-pre-line text-white/70">{campaign.description}</p>}
 
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
@@ -77,7 +76,7 @@ export default async function VotePage({ params }: VotePageProps) {
       <div className="mx-auto max-w-6xl px-4 py-12">
         <div className="mb-6 flex items-center gap-2">
           <Trophy className="h-5 w-5 text-amber-500" />
-          <h2 className="font-display text-2xl font-bold text-ink-800">Leaderboard</h2>
+          <h2 className="font-display text-2xl font-semibold text-ink-800">Leaderboard</h2>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -85,7 +84,7 @@ export default async function VotePage({ params }: VotePageProps) {
             const share = total ? Math.round((nominee.voteCount / total) * 100) : 0;
             const leading = index === 0 && nominee.voteCount > 0;
             return (
-              <article key={nominee.id} className={`overflow-hidden rounded-3xl border bg-white transition hover:shadow-soft ${leading ? "border-amber-300" : "border-slate-200"}`}>
+              <article key={nominee.id} className={`overflow-hidden rounded-2xl border bg-white transition hover:shadow-soft ${leading ? "border-amber-300" : "border-slate-200"}`}>
                 <div className="relative aspect-square bg-slate-100">
                   {nominee.imageUrl ? (
                     <img src={nominee.imageUrl} alt={nominee.name} className="h-full w-full object-cover" />
@@ -94,16 +93,16 @@ export default async function VotePage({ params }: VotePageProps) {
                       <UserRound className="h-16 w-16 text-slate-300" />
                     </div>
                   )}
-                  <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-ink-800 shadow">#{index + 1}</span>
+                  <span className="absolute left-4 top-4 rounded-[10px] bg-white/95 px-3 py-1 text-sm font-semibold text-ink-800 shadow">#{index + 1}</span>
                   {leading && (
-                    <span className="absolute right-4 top-4 flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-ink-900">
+                    <span className="absolute right-4 top-4 flex items-center gap-1 rounded-md bg-amber-400 px-3 py-1 text-xs font-semibold text-ink-900">
                       <Crown className="h-3.5 w-3.5" /> Leading
                     </span>
                   )}
                 </div>
 
                 <div className="p-5">
-                  <h3 className="text-lg font-bold text-ink-800">{nominee.name}</h3>
+                  <h3 className="text-lg font-semibold text-ink-800">{nominee.name}</h3>
                   {nominee.bio && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{nominee.bio}</p>}
 
                   <div className="mt-4">

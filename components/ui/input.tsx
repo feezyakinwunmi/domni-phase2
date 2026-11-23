@@ -10,10 +10,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <input
         ref={ref}
+        aria-invalid={error ? true : undefined}
         className={cn(
-          "h-11 w-full rounded-xl border border-slate-100 bg-white px-4 text-sm text-ink-800 placeholder:text-slate-400",
-          "transition-colors focus:border-violet-400",
-          error && "border-red-300 focus:border-red-400",
+          "h-11 w-full rounded-[10px] border border-slate-200 bg-white px-3.5 text-sm text-ink-800 placeholder:text-slate-400",
+          "transition-colors hover:border-slate-300 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10",
+          "disabled:bg-slate-50 disabled:text-slate-500",
+          error && "border-red-400 focus:border-red-500 focus:ring-red-500/10",
           className
         )}
         {...props}

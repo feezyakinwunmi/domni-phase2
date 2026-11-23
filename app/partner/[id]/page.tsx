@@ -35,16 +35,16 @@ export default async function PartnerApplicationPage({ params }: { params: Promi
 
   return (
     <main className="min-h-screen bg-slate-50 pb-20">
-      <Navbar />
+      <Navbar tone="light" />
       <div className="mx-auto max-w-3xl px-4 pt-28">
         <Link href={`/events/${app.event.slug}#partner`} className="text-sm text-slate-500 hover:text-violet-600">
           ← {app.event.title}
         </Link>
 
-        <div className="mt-4 overflow-hidden rounded-3xl border border-slate-200 bg-white">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="bg-ink-800 p-6 text-white md:p-8">
-            <p className="text-sm font-semibold uppercase tracking-widest text-violet-300">{category.label}</p>
-            <h1 className="mt-2 font-display text-3xl font-bold">{app.package.title}</h1>
+            <p className="text-sm font-semibold text-violet-300">{category.label}</p>
+            <h1 className="mt-2 font-display text-3xl font-semibold">{app.package.title}</h1>
             <p className="mt-2 text-white/70">
               for <strong className="text-white">{app.companyName}</strong>
             </p>
@@ -78,7 +78,7 @@ export default async function PartnerApplicationPage({ params }: { params: Promi
                     return (
                       <li key={label} className="flex flex-1 items-center last:flex-none">
                         <span className="flex flex-col items-center gap-1.5">
-                          <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${done ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400"}`}>
+                          <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${done ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400"}`}>
                             {done ? <Check className="h-4 w-4" /> : i + 1}
                           </span>
                           <span className={`text-xs font-medium ${done ? "text-ink-800" : "text-slate-400"}`}>{label}</span>
@@ -94,7 +94,7 @@ export default async function PartnerApplicationPage({ params }: { params: Promi
                     <p className="font-semibold text-ink-800">{STATUS_LABELS[status]}</p>
                     <p className="mt-0.5 text-sm text-slate-500">
                       {status === "PENDING" && "The organizer is reviewing your application. Check back here — you'll be able to pay once it's approved."}
-                      {status === "APPROVED" && "Great news — you're approved! Complete payment below to confirm your spot."}
+                      {status === "APPROVED" && "You're approved. Pay below to confirm your spot."}
                       {status === "AWAITING_PAYMENT" && "Your booking is saved but not paid yet. Pay below to confirm it."}
                       {status === "PAID" && "You're all set. The organizer will contact you with setup details."}
                     </p>

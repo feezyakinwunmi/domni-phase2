@@ -1,64 +1,25 @@
-"use client";
+import type { Metadata } from "next";
+import { LoginForm } from "./LoginForm";
 
-import { useActionState } from "react";
-import Link from "next/link";
-import { useFormStatus } from "react-dom";
-import { login } from "../actions";
-import { Input } from "@/components/ui/input";
-import { Label, FieldError } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { OAuthButtons } from "@/components/auth/OAuthButtons";
+export const metadata: Metadata = { title: "Log in — DOMNI" };
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? "Logging in…" : "Log in"}
-    </Button>
-  );
-}
+const NOTICES: Record<string, { tone: "error" | "success"; text: string }> = {
+  link_expired: { tone: "error", text: "That link has expired or was already used. Log in, or request a new link." },
+  auth_callback_failed: { tone: "error", text: "That link has expired or was already used. Log in, or request a new link." },
+};
 
-export default function LoginPage() {
-  const [state, formAction] = useActionState(login, null);
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectedFrom?: string; reset?: string; error?: string }>;
+}) {
+  const sp = await searchParams;
+  const notice =
+    sp.reset === "success"
+      ? { tone: "success" as const, text: "Password updated. Log in with your new password." }
+      : sp.error
+        ? NOTICES[sp.error] ?? { tone: "error" as const, text: "Something went wrong. Please log in again." }
+        : null;
 
-  return (
-    <div>
-      <h1 className="font-display text-2xl font-bold text-ink-800">Welcome back</h1>
-      <p className="mt-2 text-sm text-slate-500">Log in to manage your events.</p>
-
-      <form action={formAction} className="mt-8 space-y-4">
-        <div>
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" placeholder="you@school.edu" required />
-        </div>
-        <div>
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
-            <Link href="/forgot-password" className="text-xs font-medium text-violet-500 hover:text-violet-600">
-              Forgot password?
-            </Link>
-          </div>
-          <Input id="password" name="password" type="password" placeholder="••••••••" required />
-        </div>
-
-        {state?.error && <FieldError>{state.error}</FieldError>}
-
-        <SubmitButton />
-      </form>
-
-      <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-slate-100" />
-        <span className="text-xs text-slate-400">or continue with</span>
-        <div className="h-px flex-1 bg-slate-100" />
-      </div>
-
-
-      <p className="mt-8 text-center text-sm text-slate-500">
-        New to DOMNI?{" "}
-        <Link href="/signup" className="font-medium text-violet-500 hover:text-violet-600">
-          Create an account
-        </Link>
-      </p>
-    </div>
-  );
+  return <LoginForm next={sp.redirectedFrom ?? ""} notice={notice} />;
 }

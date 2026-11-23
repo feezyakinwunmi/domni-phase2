@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import {
   ArrowLeft,
   Calendar,
@@ -19,7 +20,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { isUuid } from "@/lib/errors";
 import { formatDateTime, formatNaira } from "@/lib/format";
 import { parseEventDetails } from "@/lib/event-details";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PublishButton } from "@/components/events/publish-button";
 import { DeleteButton } from "@/components/events/delete-button";
 import { PartnerApplicationsManager } from "@/components/partners/PartnerApplicationsManager";
@@ -51,7 +52,7 @@ function Stat({ icon, label, value, tone }: { icon: React.ReactNode; label: stri
         <div className={`rounded-xl p-3 ${tone}`}>{icon}</div>
         <div>
           <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
         </div>
       </div>
     </div>
@@ -132,19 +133,15 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
 
         <div className="flex flex-wrap items-start gap-3">
           {event.status === "PUBLISHED" && (
-            <Link href={`/events/${event.slug}`} target="_blank">
-              <Button variant="secondary" className="gap-2">
-                <ExternalLink className="h-4 w-4" />
+            <Link href={`/events/${event.slug}`} target="_blank" data-press className={cn(buttonVariants({ variant: "secondary" }), "gap-2")}>
+<ExternalLink className="h-4 w-4" />
                 View public page
-              </Button>
-            </Link>
+</Link>
           )}
-          <Link href={`/organizer/events/${event.id}/edit`}>
-            <Button variant="secondary" className="gap-2">
-              <Pencil className="h-4 w-4" />
+          <Link href={`/organizer/events/${event.id}/edit`} data-press className={cn(buttonVariants({ variant: "secondary" }), "gap-2")}>
+<Pencil className="h-4 w-4" />
               Edit
-            </Button>
-          </Link>
+</Link>
           <PublishButton eventId={event.id} status={event.status} />
           <DeleteButton eventId={event.id} />
         </div>
@@ -153,27 +150,27 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
       {(created === "true" || updated === "true") && (
         <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           {created === "true"
-            ? "🎉 Event created as a draft. Publish it when you're ready for people to register."
+            ? "Event created as a draft. Publish it when you're ready for people to register."
             : "✅ Changes saved."}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {event.coverImage && <img src={event.coverImage} alt="" className="h-64 w-full object-cover md:h-80" />}
 
         <div className="px-4 py-8 md:px-8">
           <div className="flex flex-wrap items-center gap-3">
-            <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${STATUS_STYLES[event.status] ?? ""}`}>
+            <span className={`rounded-md px-3 py-1 text-xs font-semibold ${STATUS_STYLES[event.status] ?? ""}`}>
               {event.status}
             </span>
             {event.schoolName && (
-              <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-700">
+              <span className="rounded-md bg-violet-50 px-3 py-1 text-xs font-medium text-violet-700">
                 {details.hostLabel}: {event.schoolName}
               </span>
             )}
           </div>
 
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">{event.title}</h1>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">{event.title}</h1>
           {event.description && <p className="mt-4 whitespace-pre-line text-base leading-7 text-slate-600">{event.description}</p>}
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -187,27 +184,27 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
             <div>
               <div className="flex items-center gap-2 text-slate-400">
                 <MapPin className="h-4 w-4" />
-                <p className="text-xs uppercase tracking-wide">{details.venueLabel}</p>
+                <p className="text-xs">{details.venueLabel}</p>
               </div>
               <p className="mt-2 font-medium text-slate-900">{event.venue || "Not specified"}</p>
             </div>
             <div>
               <div className="flex items-center gap-2 text-slate-400">
                 <Calendar className="h-4 w-4" />
-                <p className="text-xs uppercase tracking-wide">Starts</p>
+                <p className="text-xs">Starts</p>
               </div>
               <p className="mt-2 font-medium text-slate-900">{formatDateTime(event.startsAt)}</p>
             </div>
             <div>
               <div className="flex items-center gap-2 text-slate-400">
                 <Calendar className="h-4 w-4" />
-                <p className="text-xs uppercase tracking-wide">Ends</p>
+                <p className="text-xs">Ends</p>
               </div>
               <p className="mt-2 font-medium text-slate-900">{event.endsAt ? formatDateTime(event.endsAt) : "Not specified"}</p>
             </div>
             {details.extras.map((x) => (
               <div key={x.id}>
-                <p className="text-xs uppercase tracking-wide text-slate-400">{x.label}</p>
+                <p className="text-xs text-slate-400">{x.label}</p>
                 <p className="mt-2 font-medium text-slate-900">{x.value}</p>
               </div>
             ))}
@@ -244,7 +241,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
                             <h4 className="text-lg font-semibold text-slate-900">{ticket.title}</h4>
                             {ticket.description && <p className="mt-1 text-sm text-slate-500">{ticket.description}</p>}
                           </div>
-                          <div className="rounded-full bg-violet-100 px-3 py-1 text-sm font-semibold text-violet-700">
+                          <div className="rounded-[10px] bg-violet-100 px-3 py-1 text-sm font-semibold text-violet-700">
                             {formatNaira(ticket.priceKobo)}
                           </div>
                         </div>
@@ -265,7 +262,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
                         {ticket.perks.length > 0 && (
                           <div className="mt-4 flex flex-wrap gap-2">
                             {ticket.perks.map((perk) => (
-                              <span key={perk} className="rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-700">
+                              <span key={perk} className="rounded-md bg-violet-50 px-3 py-1 text-xs font-medium text-violet-700">
                                 {perk}
                               </span>
                             ))}
@@ -339,7 +336,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
             {attendees.length > 0 && (
               <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
                 <table className="min-w-full divide-y divide-slate-200 text-sm">
-                  <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="bg-slate-50 text-left text-xs text-slate-500">
                     <tr>
                       <th className="px-4 py-3 font-medium">{details.nameLabel}</th>
                       <th className="px-4 py-3 font-medium">{details.emailLabel}</th>
@@ -381,7 +378,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
                             </td>
                           ))}
                           <td className="px-4 py-3">
-                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TICKET_STATUS_STYLES[t.status] ?? ""}`}>
+                            <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${TICKET_STATUS_STYLES[t.status] ?? ""}`}>
                               {t.status.replace("_", " ")}
                             </span>
                           </td>

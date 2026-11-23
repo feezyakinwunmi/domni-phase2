@@ -11,7 +11,7 @@ export default function NewCampaignPage() {
               Voting Campaign
             </p>
 
-            <h1 className="mt-1 text-3xl font-bold text-slate-900">
+            <h1 className="mt-1 text-3xl font-semibold text-slate-900">
               Create Campaign
             </h1>
           </div>

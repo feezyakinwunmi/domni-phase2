@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { ArrowRight, Plus, Trophy, Vote } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDateTime, formatNaira } from "@/lib/format";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, StatTile } from "@/components/ui/panel";
 
 export default async function VotingDashboardPage() {
@@ -27,14 +28,12 @@ export default async function VotingDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink-800">Voting</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink-800">Voting</h1>
           <p className="mt-1.5 text-sm text-slate-500">Run paid or free voting campaigns with a live leaderboard.</p>
         </div>
-        <Link href="/organizer/voting/new">
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" /> New campaign
-          </Button>
-        </Link>
+        <Link href="/organizer/voting/new" data-press className={cn(buttonVariants(), "gap-2")}>
+<Plus className="h-4 w-4" /> New campaign
+</Link>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -51,9 +50,9 @@ export default async function VotingDashboardPage() {
           </div>
           <p className="mt-4 font-semibold text-ink-800">No campaigns yet</p>
           <p className="mt-1 max-w-sm text-sm text-slate-500">Create awards, pageants or polls. Votes can be free (one per email) or paid.</p>
-          <Link href="/organizer/voting/new" className="mt-5">
-            <Button>Create a campaign</Button>
-          </Link>
+          <Link href="/organizer/voting/new" data-press className={cn(buttonVariants(), "mt-5")}>
+Create a campaign
+</Link>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -65,7 +64,7 @@ export default async function VotingDashboardPage() {
               <Link
                 key={c.id}
                 href={`/organizer/voting/${c.id}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-soft"
+                className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-violet-200 hover:shadow-soft"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-semibold text-ink-800 group-hover:text-violet-700">{c.title}</h3>
@@ -89,7 +88,7 @@ export default async function VotingDashboardPage() {
                     </span>
                   </span>
                   <span className="flex items-center gap-1 text-sm font-semibold text-ink-800">
-                    {votes.toLocaleString()} votes <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5" />
+                    {votes.toLocaleString()} votes <ArrowRight className="h-4 w-4 text-slate-400 transition" />
                   </span>
                 </div>
               </Link>

@@ -91,28 +91,28 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
   const cheapest = allTickets.length ? Math.min(...allTickets.map((t) => t.priceKobo)) : null;
 
   const infoRows = [
-    { icon: <CalendarDays className="h-5 w-5 text-violet-500" />, label: "Date", value: formatDate(event.startsAt) },
+    { icon: <CalendarDays className="h-[18px] w-[18px] text-slate-400" strokeWidth={1.75} />, label: "Date", value: formatDate(event.startsAt) },
     {
-      icon: <Clock3 className="h-5 w-5 text-violet-500" />,
+      icon: <Clock3 className="h-[18px] w-[18px] text-slate-400" strokeWidth={1.75} />,
       label: "Time",
       value: event.endsAt ? `${formatTime(event.startsAt)} – ${formatTime(event.endsAt)}` : formatTime(event.startsAt),
     },
-    { icon: <MapPin className="h-5 w-5 text-violet-500" />, label: details.venueLabel, value: event.venue || "TBA" },
+    { icon: <MapPin className="h-[18px] w-[18px] text-slate-400" strokeWidth={1.75} />, label: details.venueLabel, value: event.venue || "TBA" },
     ...(event.schoolName
-      ? [{ icon: <Building2 className="h-5 w-5 text-violet-500" />, label: details.hostLabel, value: event.schoolName }]
+      ? [{ icon: <Building2 className="h-[18px] w-[18px] text-slate-400" strokeWidth={1.75} />, label: details.hostLabel, value: event.schoolName }]
       : []),
   ];
 
   const ticketsContent = (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {event.sections.map((section) => (
-        <div key={section.id} className="rounded-3xl border border-slate-200 bg-white p-6">
-          <div className="mb-5">
-            <h3 className="text-2xl font-bold text-slate-900">{section.title}</h3>
-            {section.description && <p className="mt-2 text-slate-500">{section.description}</p>}
+        <div key={section.id}>
+          <div className="mb-4">
+            <h3 className="text-lg font-medium text-ink-800">{section.title}</h3>
+            {section.description && <p className="mt-1 text-[15px] text-slate-500">{section.description}</p>}
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2">
             {section.ticketTypes.map((ticket) => {
               const remaining = Math.max(0, ticket.quantity - ticket.quantitySold);
               const notYet = ticket.salesStartAt && ticket.salesStartAt > now;
@@ -120,36 +120,41 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
               const disabledReason = hasEnded
                 ? "Event ended"
                 : remaining === 0
-                ? "Sold out"
-                : notYet
-                ? `On sale ${formatDate(ticket.salesStartAt!)}`
-                : closed
-                ? "Sales closed"
-                : undefined;
+                  ? "Sold out"
+                  : notYet
+                    ? `On sale ${formatDate(ticket.salesStartAt!)}`
+                    : closed
+                      ? "Sales closed"
+                      : undefined;
 
               return (
-                <div key={ticket.id} className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <div key={ticket.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
                   <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h4 className="text-xl font-bold text-slate-900">{ticket.title}</h4>
+                    <div className="min-w-0">
+                      <h4 className="text-base font-medium text-ink-800">{ticket.title}</h4>
                       {ticket.description && <p className="mt-1 text-sm text-slate-500">{ticket.description}</p>}
                     </div>
-                    <div className="whitespace-nowrap rounded-full bg-violet-100 px-4 py-1.5 text-sm font-bold text-violet-700">
-                      {formatNaira(ticket.priceKobo)}
-                    </div>
+                    <p className="shrink-0 text-base font-medium tabular-nums text-ink-800">
+                      {ticket.priceKobo === 0 ? "Free" : formatNaira(ticket.priceKobo)}
+                    </p>
                   </div>
 
                   {ticket.perks.length > 0 && (
-                    <ul className="mt-4 flex flex-wrap gap-2">
+                    <ul className="mt-3 space-y-1 text-sm text-slate-600">
                       {ticket.perks.map((perk) => (
-                        <li key={perk} className="rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-700">
+                        <li key={perk} className="flex gap-2">
+                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
                           {perk}
                         </li>
                       ))}
                     </ul>
                   )}
 
-                  <p className={`mt-4 text-xs font-medium ${remaining === 0 ? "text-red-600" : remaining <= 10 ? "text-amber-600" : "text-slate-400"}`}>
+                  <p
+                    className={`mt-4 text-[13px] ${
+                      remaining === 0 ? "text-red-600" : remaining <= 10 ? "text-amber-700" : "text-slate-500"
+                    }`}
+                  >
                     {remaining === 0 ? "Sold out" : remaining <= 10 ? `Only ${remaining} left` : `${remaining} available`}
                   </p>
 
@@ -173,94 +178,121 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
           </div>
         </div>
       ))}
+      {event.sections.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+          Tickets aren&apos;t on sale yet. Check back soon.
+        </p>
+      )}
     </div>
   );
 
-  return (
-    <main className="min-h-screen bg-slate-50 pb-20">
-      <Navbar />
-      <div className="mx-auto max-w-7xl">
-        <div className="p-4 pt-28">
-          <Link
-            href="/events"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to events
-          </Link>
-        </div>
+  const status = hasEnded ? "Ended" : hasStarted ? "Happening now" : null;
 
-        <div className="overflow-hidden border-y border-slate-200 bg-white sm:mx-4 sm:rounded-3xl sm:border">
+  return (
+    <main className="min-h-screen bg-slate-50 pb-28 lg:pb-20">
+      <Navbar tone="light" />
+
+      <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 md:pt-24">
+        <Link href="/events" className="-ml-2 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm text-slate-500 hover:text-ink-800">
+          <ArrowLeft className="h-4 w-4" />
+          All events
+        </Link>
+
+        <div className="mt-2 overflow-hidden rounded-2xl bg-ink-800">
           {event.coverImage ? (
-            <img src={event.coverImage} alt="" className="h-[260px] w-full object-cover md:h-[460px]" />
+            <img src={event.coverImage} alt="" fetchPriority="high" className="aspect-[16/9] max-h-[460px] w-full object-cover" />
           ) : (
-            <div className="flex h-[200px] items-center justify-center bg-domni-gradient text-3xl font-bold text-white/90 md:h-[320px]">
-              {event.title}
+            <div className="flex aspect-[21/9] max-h-[320px] items-end p-6 md:p-10">
+              <p className="max-w-2xl font-display text-3xl font-medium leading-tight text-white md:text-5xl">{event.title}</p>
             </div>
           )}
         </div>
 
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-10 lg:grid-cols-[1fr_380px]">
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              {event.schoolName && (
-                <span className="rounded-full bg-violet-50 px-4 py-1.5 text-sm font-medium text-violet-700">{event.schoolName}</span>
-              )}
-              <span
-                className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-                  hasEnded ? "bg-slate-100 text-slate-600" : hasStarted ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-                }`}
-              >
-                {hasEnded ? "Event ended" : hasStarted ? "Happening now" : "Upcoming"}
-              </span>
-            </div>
+        <div className="grid gap-10 pt-8 lg:grid-cols-[1fr_340px] lg:pt-10">
+          <div className="min-w-0">
+            <p className="text-sm text-slate-500">
+              {event.schoolName && <span>{event.schoolName}</span>}
+              {event.schoolName && status && <span className="mx-2 text-slate-300">·</span>}
+              {status && <span className={hasEnded ? "" : "font-medium text-emerald-700"}>{status}</span>}
+            </p>
+            <h1 className="mt-2 font-display text-[32px] font-medium leading-tight tracking-[-0.02em] text-ink-800 md:text-[44px]">
+              {event.title}
+            </h1>
 
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">{event.title}</h1>
-
-            <div className="mt-6 grid gap-4 rounded-3xl border border-slate-200 bg-white p-6 sm:grid-cols-2">
+            <dl className="mt-6 grid gap-x-8 gap-y-4 border-y border-slate-200 py-5 sm:grid-cols-2">
               {infoRows.map((row) => (
-                <div key={row.label} className="flex items-center gap-3">
-                  {row.icon}
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-slate-400">{row.label}</p>
-                    <p className="text-sm font-semibold text-slate-900">{row.value}</p>
+                <div key={row.label} className="flex items-start gap-3">
+                  <span className="mt-0.5">{row.icon}</span>
+                  <div className="min-w-0">
+                    <dt className="text-[13px] text-slate-500">{row.label}</dt>
+                    <dd className="text-[15px] font-medium text-ink-800">{row.value}</dd>
                   </div>
                 </div>
               ))}
-            </div>
+            </dl>
 
             {event.description && (
-              <div className="mt-10">
-                <h2 className="text-2xl font-bold text-slate-900">About this event</h2>
-                <p className="mt-4 whitespace-pre-line leading-8 text-slate-600">{event.description}</p>
-              </div>
+              <section className="mt-10">
+                <h2 className="text-lg font-medium text-ink-800">About this event</h2>
+                <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-slate-600">{event.description}</p>
+              </section>
             )}
 
             {details.extras.length > 0 && (
               <dl className="mt-8 grid gap-3 sm:grid-cols-2">
                 {details.extras.map((x) => (
-                  <div key={x.id} className="rounded-2xl border border-slate-200 bg-white p-4">
-                    <dt className="text-xs uppercase tracking-wide text-slate-400">{x.label}</dt>
-                    <dd className="mt-1 whitespace-pre-line font-medium text-slate-900">{x.value}</dd>
+                  <div key={x.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                    <dt className="text-[13px] text-slate-500">{x.label}</dt>
+                    <dd className="mt-1 whitespace-pre-line text-[15px] font-medium text-ink-800">{x.value}</dd>
                   </div>
                 ))}
               </dl>
             )}
 
+            <div id="tickets" className="mt-12 scroll-mt-20">
+              {partnerPackages.length > 0 ? (
+                <EventTabs
+                  partnerLabel={details.partnerTabLabel}
+                  tickets={ticketsContent}
+                  partners={
+                    <div className="space-y-8">
+                      <div>
+                        <h2 className="text-lg font-medium text-ink-800">Sponsor or exhibit at {event.title}</h2>
+                        <p className="mt-1 max-w-2xl text-[15px] leading-6 text-slate-500">
+                          Sponsorship, exhibition space, advertising and vendor spots. Pick a package to book or apply.
+                        </p>
+                      </div>
+                      <PartnerPackagesSection packages={partnerPackages} />
+                    </div>
+                  }
+                />
+              ) : (
+                <>
+                  <h2 className="mb-5 text-lg font-medium text-ink-800">Tickets</h2>
+                  {ticketsContent}
+                </>
+              )}
+            </div>
+
             {partnerWall.length > 0 && (
-              <section className="mt-10">
-                <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-400">Sponsors & exhibitors</h2>
+              <section className="mt-12">
+                <h2 className="text-sm text-slate-500">Sponsors and exhibitors</h2>
                 <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {partnerWall.map((p) => {
-                    const logo = <img src={p.logoUrl!} alt={p.companyName} className="max-h-12 max-w-full object-contain" />;
+                    const logo = <img src={p.logoUrl!} alt={p.companyName} loading="lazy" className="max-h-12 max-w-full object-contain" />;
                     return (
                       <li key={p.id} title={p.companyName}>
                         {p.website ? (
-                          <a href={p.website} target="_blank" rel="noopener noreferrer nofollow" className="flex h-20 items-center justify-center rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-violet-200 hover:shadow-soft">
+                          <a
+                            href={p.website}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            className="flex h-20 items-center justify-center rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300"
+                          >
                             {logo}
                           </a>
                         ) : (
-                          <div className="flex h-20 items-center justify-center rounded-2xl border border-slate-200 bg-white p-4">{logo}</div>
+                          <div className="flex h-20 items-center justify-center rounded-xl border border-slate-200 bg-white p-4">{logo}</div>
                         )}
                       </li>
                     );
@@ -269,57 +301,33 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
               </section>
             )}
 
-            <div className="mt-10">
+            <div className="mt-12">
               <EventCommentsSheet variant="section" eventId={event.id} eventTitle={event.title} count={event._count.event_comments} />
-            </div>
-
-            <div id="tickets" className="mt-14 scroll-mt-24">
-              {partnerPackages.length > 0 ? (
-                <EventTabs
-                  partnerLabel={details.partnerTabLabel}
-                  tickets={ticketsContent}
-                  partners={
-                    <div className="space-y-12">
-                      <div className="rounded-3xl bg-ink-800 p-6 text-white md:p-8">
-                        <p className="text-sm font-semibold uppercase tracking-widest text-violet-300">{details.partnerTabLabel}</p>
-                        <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">Put your brand in front of our audience</h2>
-                        <p className="mt-2 max-w-2xl text-sm text-white/70">
-                          Sponsorship, exhibition space, advertising and vendor opportunities at {event.title}. Pick a package below to book or apply.
-                        </p>
-                      </div>
-                      <PartnerPackagesSection packages={partnerPackages} />
-                    </div>
-                  }
-                />
-              ) : (
-                ticketsContent
-              )}
             </div>
           </div>
 
-          <aside>
-            <div className="sticky top-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="text-xl font-bold text-slate-900">Event summary</h3>
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6">
+              <p className="text-[13px] text-slate-500">{cheapest === null ? "Tickets" : "Tickets from"}</p>
+              <p className="mt-1 font-display text-[28px] font-medium tabular-nums text-ink-800">
+                {cheapest === null ? "Coming soon" : cheapest === 0 ? "Free" : formatNaira(cheapest)}
+              </p>
 
-              <dl className="mt-6 space-y-4 text-sm">
+              <dl className="mt-5 space-y-3 border-t border-slate-200 pt-5 text-sm">
                 {infoRows.map((row) => (
                   <div key={row.label} className="flex items-start justify-between gap-4">
                     <dt className="text-slate-500">{row.label}</dt>
-                    <dd className="text-right font-semibold text-slate-900">{row.value}</dd>
+                    <dd className="text-right font-medium text-ink-800">{row.value}</dd>
                   </div>
                 ))}
-                {cheapest !== null && (
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-slate-500">Tickets from</dt>
-                    <dd className="font-semibold text-slate-900">{formatNaira(cheapest)}</dd>
-                  </div>
-                )}
               </dl>
 
               <a
                 href="#tickets"
-                className={`mt-8 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-sm font-semibold ${
-                  hasEnded ? "pointer-events-none bg-slate-200 text-slate-500" : "bg-violet-600 text-white hover:bg-violet-700"
+                data-press
+                aria-disabled={hasEnded || undefined}
+                className={`mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-sm font-medium ${
+                  hasEnded ? "pointer-events-none bg-slate-100 text-slate-500" : "bg-violet-500 text-white hover:bg-violet-600"
                 }`}
               >
                 <Ticket className="h-4 w-4" />
@@ -328,7 +336,8 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
               {partnerPackages.length > 0 && !hasEnded && (
                 <a
                   href="#partner"
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 px-5 py-3.5 text-sm font-semibold text-ink-800 hover:border-violet-300"
+                  data-press
+                  className="mt-2 flex h-11 w-full items-center justify-center rounded-[10px] border border-slate-200 text-sm font-medium text-ink-800 hover:bg-slate-50"
                 >
                   {details.partnerTabLabel}
                 </a>
@@ -337,6 +346,27 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
           </aside>
         </div>
       </div>
+
+      {/* Phones: the buy button stays in reach while scrolling. */}
+      {!hasEnded && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+          <div className="mx-auto flex max-w-6xl items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-slate-500">{cheapest === null ? "Tickets" : "From"}</p>
+              <p className="truncate text-base font-medium tabular-nums text-ink-800">
+                {cheapest === null ? "Coming soon" : cheapest === 0 ? "Free" : formatNaira(cheapest)}
+              </p>
+            </div>
+            <a
+              href="#tickets"
+              data-press
+              className="flex h-12 items-center justify-center gap-2 rounded-[10px] bg-violet-500 px-6 text-sm font-medium text-white"
+            >
+              <Ticket className="h-4 w-4" /> Get tickets
+            </a>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

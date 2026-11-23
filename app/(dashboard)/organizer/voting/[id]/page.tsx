@@ -2,8 +2,9 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { isUuid } from "@/lib/errors";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DeleteCampaignButton } from "@/components/voting/DeleteCampaignButton";
 import {
   ArrowLeft,
@@ -79,18 +80,14 @@ export default async function VotingCampaignPage({
           </Link>
 
           <div className="flex items-center gap-3">
-            <Link href={`/vote/${campaign.id}`} target="_blank">
-              <Button variant="secondary">
-                Open Public Voting Page
-              </Button>
-            </Link>
+            <Link href={`/vote/${campaign.id}`} target="_blank" data-press className={buttonVariants({ variant: "secondary" })}>
+Open Public Voting Page
+</Link>
 
-            <Link href={`/organizer/voting/${campaign.id}/edit`}>
-              <Button className="gap-2">
-                <Pencil className="h-4 w-4" />
+            <Link href={`/organizer/voting/${campaign.id}/edit`} data-press className={cn(buttonVariants(), "gap-2")}>
+<Pencil className="h-4 w-4" />
                 Edit Campaign
-              </Button>
-            </Link>
+</Link>
 
             <DeleteCampaignButton campaignId={campaign.id} />
           </div>
@@ -104,19 +101,19 @@ export default async function VotingCampaignPage({
 
         {created === "true" && (
           <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-            🎉 Campaign created successfully.
+            Campaign created
           </div>
         )}
 
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 p-8">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <p className="text-sm font-medium uppercase tracking-wide text-violet-500">
+                <p className="text-sm font-medium text-violet-500">
                   Voting Campaign
                 </p>
 
-                <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-900">
+                <h1 className="mt-2 text-4xl font-semibold tracking-tight text-slate-900">
                   {campaign.title}
                 </h1>
 
@@ -127,20 +124,20 @@ export default async function VotingCampaignPage({
                 )}
 
                 {campaign.event && (
-                  <div className="mt-4 inline-flex items-center rounded-full bg-violet-50 px-4 py-2 text-sm font-medium text-violet-700">
+                  <div className="mt-4 inline-flex items-center rounded-[10px] bg-violet-50 px-4 py-2 text-sm font-medium text-violet-700">
                     Linked Event: {campaign.event.title}
                   </div>
                 )}
               </div>
 
               <div
-                className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                  isLive
-                    ? "bg-emerald-50 text-emerald-700"
-                    : isUpcoming
-                    ? "bg-amber-50 text-amber-700"
-                    : "bg-slate-100 text-slate-600"
-                }`}
+                className={`rounded-[10px] px-4 py-2 text-sm font-semibold ${
+ isLive
+ ? "bg-emerald-50 text-emerald-700"
+ : isUpcoming
+ ? "bg-amber-50 text-amber-700"
+ : "bg-slate-100 text-slate-600"
+ }`}
               >
                 {isLive
                   ? "Voting Live"
@@ -158,7 +155,7 @@ export default async function VotingCampaignPage({
                 <Users className="h-5 w-5 text-slate-400" />
               </div>
 
-              <p className="mt-3 text-3xl font-bold text-slate-900">
+              <p className="mt-3 text-3xl font-semibold text-slate-900">
                 {campaign.nominees.length}
               </p>
             </div>
@@ -169,7 +166,7 @@ export default async function VotingCampaignPage({
                 <Vote className="h-5 w-5 text-slate-400" />
               </div>
 
-              <p className="mt-3 text-3xl font-bold text-slate-900">
+              <p className="mt-3 text-3xl font-semibold text-slate-900">
                 {totalVotes.toLocaleString()}
               </p>
             </div>
@@ -180,7 +177,7 @@ export default async function VotingCampaignPage({
                 <Trophy className="h-5 w-5 text-slate-400" />
               </div>
 
-              <p className="mt-3 text-3xl font-bold text-slate-900">
+              <p className="mt-3 text-3xl font-semibold text-slate-900">
                 ₦{(campaign.pricePerVoteKobo / 100).toLocaleString()}
               </p>
             </div>
@@ -199,7 +196,7 @@ export default async function VotingCampaignPage({
 
           <div className="p-6">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-900">
+              <h2 className="text-2xl font-semibold text-slate-900">
                 Nominee Leaderboard
               </h2>
 
@@ -225,7 +222,7 @@ export default async function VotingCampaignPage({
                   >
                     <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                       <div className="flex items-center gap-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-700">
                           #{index + 1}
                         </div>
 
@@ -260,7 +257,7 @@ export default async function VotingCampaignPage({
                             Votes
                           </span>
 
-                          <span className="font-bold text-slate-900">
+                          <span className="font-semibold text-slate-900">
                             {nominee.voteCount.toLocaleString()}
                           </span>
                         </div>

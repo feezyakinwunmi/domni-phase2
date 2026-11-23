@@ -1,3 +1,7 @@
+-- SUPERSEDED: do not run this file again. It exposed every profile (emails, phones, bank
+-- details) through the public API. Use prisma/fix-signup-trigger.sql and
+-- prisma/lock-down-rls.sql instead.
+
 -- Run this in the Supabase SQL editor after your first `prisma db push`.
 -- Prisma does not manage RLS, so policies are kept here as plain SQL.
 

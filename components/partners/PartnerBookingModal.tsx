@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Script from "next/script";
 import { AlertCircle, CheckCircle2, ImagePlus, Loader2, Minus, Plus, X } from "lucide-react";
 import { submitPartnerApplication, verifyPartnerPayment } from "@/lib/actions/partners";
 import { hasUnits, priceFor, unitNoun, unitsProblem } from "@/lib/partners";
 import { formatNaira } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useSubmitLock } from "@/lib/use-submit-lock";
+import { ensurePaystack, PAYSTACK_UNAVAILABLE } from "@/lib/paystack-client";
 
 export interface BookablePackage {
   id: string;
@@ -139,8 +139,8 @@ export function PartnerBookingModal({ pkg, onClose }: { pkg: BookablePackage; on
         setDone({ applicationId: res.applicationId, paid: false });
         return setBusy(false);
       }
-      if (!window.PaystackPop) {
-        setError("The payment window is still loading. Please try again in a moment.");
+      if (!(await ensurePaystack()) || !window.PaystackPop) {
+        setError(PAYSTACK_UNAVAILABLE);
         return setBusy(false);
       }
       window.PaystackPop.setup({
@@ -169,12 +169,11 @@ export function PartnerBookingModal({ pkg, onClose }: { pkg: BookablePackage; on
 
   return (
     <div className="fixed inset-0 z-[150] flex items-end justify-center bg-ink-900/50 sm:items-center sm:p-4" onClick={() => !busy && onClose()} role="dialog" aria-modal="true" aria-label={pkg.title}>
-      {instant && <Script src="https://js.paystack.co/v1/inline.js" strategy="lazyOnload" />}
       <div className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-6 py-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">{instant ? "Book" : "Apply for"}</p>
-            <h2 className="text-lg font-bold text-ink-800">{pkg.title}</h2>
+            <p className="text-xs font-semibold text-violet-600">{instant ? "Book" : "Apply for"}</p>
+            <h2 className="text-lg font-semibold text-ink-800">{pkg.title}</h2>
           </div>
           <button type="button" onClick={onClose} disabled={busy} className="rounded-full p-1.5 hover:bg-slate-100" aria-label="Close">
             <X className="h-5 w-5" />
@@ -184,7 +183,7 @@ export function PartnerBookingModal({ pkg, onClose }: { pkg: BookablePackage; on
         {done ? (
           <div className="px-6 py-10 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-            <h3 className="mt-4 text-xl font-bold text-ink-800">{done.paid ? "Booking confirmed!" : instant ? "Booking saved" : "Application sent!"}</h3>
+            <h3 className="mt-4 text-xl font-semibold text-ink-800">{done.paid ? "Booking confirmed" : instant ? "Booking saved" : "Application sent"}</h3>
             <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500">
               {done.paid
                 ? "Payment received. The organizer will be in touch with setup details."
@@ -192,7 +191,7 @@ export function PartnerBookingModal({ pkg, onClose }: { pkg: BookablePackage; on
                 ? "Your booking isn't paid yet. You can complete payment from your booking page."
                 : "The organizer will review your application. Bookmark your booking page to check its status and pay once approved."}
             </p>
-            <a href={`/partner/${done.applicationId}`} className="mt-6 inline-flex h-11 items-center rounded-full bg-domni-gradient px-6 text-sm font-semibold text-white">
+            <a href={`/partner/${done.applicationId}`} className="mt-6 inline-flex h-11 items-center rounded-[10px] bg-violet-500 px-6 text-sm font-semibold text-white">
               View my booking page
             </a>
           </div>
@@ -260,7 +259,7 @@ export function PartnerBookingModal({ pkg, onClose }: { pkg: BookablePackage; on
 
             <div className="flex items-center justify-between rounded-2xl bg-slate-50 p-4">
               <span className="text-sm text-slate-500">{total === null ? "Price" : "Total"}</span>
-              <span className="text-lg font-bold text-ink-800">
+              <span className="text-lg font-semibold text-ink-800">
                 {total === null ? "Quoted by the organizer" : formatNaira(total)}
               </span>
             </div>
@@ -274,7 +273,7 @@ export function PartnerBookingModal({ pkg, onClose }: { pkg: BookablePackage; on
             <button
               type="submit"
               disabled={busy}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-domni-gradient font-semibold text-white disabled:opacity-60"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-500 font-semibold text-white disabled:opacity-60"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               {busy ? "Please wait…" : instant ? "Continue to payment" : "Send application"}

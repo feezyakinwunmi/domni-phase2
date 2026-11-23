@@ -1,43 +1,40 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { Check } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const plans = [
   {
     name: "Free",
-    badge: "Get Started",
     price: "₦0",
-    tagline: "Perfect for getting started",
+    period: "",
+    summary: "For your first events",
+    cta: { label: "Start free", href: "/signup" },
     features: [
-      "Create up to 10 events every month",
-      "Run up to 10 voting campaigns every month",
-      "3 free professional ticket designs",
+      "Up to 10 events a month",
+      "Up to 10 voting campaigns a month",
+      "3 ticket designs",
       "Unlimited ticket sales",
-      "QR code ticket validation",
-      "Basic analytics dashboard",
+      "QR check-in",
+      "Sales dashboard",
       "Email support",
     ],
     highlighted: false,
   },
   {
     name: "Pro",
-    badge: "Best Value",
     price: "₦5,000",
-    tagline: "per month",
+    period: "per month",
+    summary: "For organizers who run events often",
+    cta: { label: "Upgrade to Pro", href: "/organizer/settings" },
     features: [
-      "Unlimited event creation",
-      "Unlimited voting & nominations",
-      "Unlimited premium ticket designs",
-      "Custom ticket branding (logo, colors & backgrounds)",
-      "Remove DOMNI branding",
-      "Advanced analytics & downloadable reports",
+      "Unlimited events and voting campaigns",
+      "All ticket designs",
+      "Your logo, colours and backgrounds on tickets",
+      "No DOMNI branding",
+      "Downloadable reports",
       "Custom registration forms",
-      "Priority customer support",
-      "Early access to new features",
+      "Priority support",
     ],
     highlighted: true,
   },
@@ -45,145 +42,55 @@ const plans = [
 
 export function Pricing() {
   return (
-    <section
-      id="pricing"
-      className="bg-gradient-to-b from-white via-slate-50 to-white py-24"
-    >
-      <div className="mx-auto max-w-7xl px-6">
-        {/* Header */}
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-violet-600">
-            Pricing
-          </p>
+    <section id="pricing" className="scroll-mt-16 bg-white py-20 md:py-28">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <h2 className="font-display text-3xl font-medium leading-tight tracking-[-0.02em] text-ink-800 md:text-[40px]">Pricing</h2>
+        <p className="mt-4 max-w-[36rem] text-[17px] leading-7 text-slate-500">
+          Start free and upgrade when you run events every month. Free events stay free for attendees.
+        </p>
 
-          <h2 className="mt-3 font-display text-4xl font-bold text-ink-800 sm:text-5xl">
-            Start Free. Upgrade When You're Ready.
-          </h2>
-
-          <p className="mt-5 text-lg leading-8 text-slate-600">
-            Whether you're organizing a campus event, award night, conference,
-            or online voting, DOMNI has a plan that grows with you.
-          </p>
-        </div>
-
-        {/* Pricing Cards */}
-        <div className="mx-auto mt-16 grid max-w-5xl gap-8 lg:grid-cols-2">
-          {plans.map((plan, index) => (
-            <motion.div
+        <div className="mt-12 grid gap-5 md:grid-cols-2">
+          {plans.map((plan) => (
+            <div
               key={plan.name}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.45,
-                delay: index * 0.1,
-              }}
               className={cn(
-                "relative flex flex-col rounded-3xl border p-8 transition-all duration-300 hover:-translate-y-2",
-                plan.highlighted
-                  ? "border-transparent bg-ink-800 text-white shadow-2xl"
-                  : "border-slate-200 bg-white shadow-lg"
+                "flex flex-col rounded-2xl border p-6 transition-shadow duration-200 hover:shadow-float sm:p-8",
+                plan.highlighted ? "border-ink-800 bg-ink-800 text-white" : "border-slate-200 bg-white"
               )}
             >
-              {/* Badge */}
-              <div className="mb-5">
-                <span
-                  className={cn(
-                    "inline-flex rounded-full px-3 py-1 text-xs font-semibold",
-                    plan.highlighted
-                      ? "bg-violet-500 text-white"
-                      : "bg-violet-100 text-violet-700"
-                  )}
-                >
-                  {plan.badge}
-                </span>
-              </div>
+              <h3 className="text-base font-medium">{plan.name}</h3>
+              <p className={cn("mt-1 text-sm", plan.highlighted ? "text-slate-400" : "text-slate-500")}>{plan.summary}</p>
 
-              {/* Title */}
-              <h3 className="font-display text-2xl font-bold">{plan.name}</h3>
+              <p className="mt-6 flex items-baseline gap-2">
+                <span className="font-display text-[40px] font-medium leading-none tabular-nums tracking-[-0.02em]">{plan.price}</span>
+                {plan.period && <span className={cn("text-sm", plan.highlighted ? "text-slate-400" : "text-slate-500")}>{plan.period}</span>}
+              </p>
 
-              {/* Price */}
-              <div className="mt-5 flex items-end gap-2">
-                <span className="font-display text-5xl font-bold">
-                  {plan.price}
-                </span>
-
-                <span
-                  className={cn(
-                    "pb-2 text-sm",
-                    plan.highlighted
-                      ? "text-slate-300"
-                      : "text-slate-500"
-                  )}
-                >
-                  {plan.tagline}
-                </span>
-              </div>
-
-              {/* Divider */}
-              <div
-                className={cn(
-                  "my-8 h-px",
-                  plan.highlighted
-                    ? "bg-slate-700"
-                    : "bg-slate-200"
-                )}
-              />
-
-              {/* Features */}
-              <ul className="flex-1 space-y-4">
-                {plan.features.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-3"
-                  >
-                    <Check
-                      className={cn(
-                        "mt-1 h-5 w-5 shrink-0",
-                        plan.highlighted
-                          ? "text-violet-400"
-                          : "text-violet-600"
-                      )}
-                    />
-
-                    <span
-                      className={cn(
-                        "text-sm leading-6",
-                        plan.highlighted
-                          ? "text-slate-300"
-                          : "text-slate-600"
-                      )}
-                    >
-                      {feature}
-                    </span>
+              <ul className={cn("mt-8 flex-1 space-y-3 border-t pt-6", plan.highlighted ? "border-white/10" : "border-slate-200")}>
+                {plan.features.map((f) => (
+                  <li key={f} className="flex items-start gap-3 text-[15px] leading-6">
+                    <Check className={cn("mt-1 h-4 w-4 shrink-0", plan.highlighted ? "text-violet-300" : "text-violet-500")} strokeWidth={2} />
+                    <span className={plan.highlighted ? "text-slate-200" : "text-slate-600"}>{f}</span>
                   </li>
                 ))}
               </ul>
 
-              {/* Button */}
-            {plan.highlighted ? (
-              <Button className="mt-10 h-12 text-base" variant="primary">
-                <Link href="/login">Upgrade to Pro</Link>
-              </Button>
-            ) : (
-              <Button className="mt-10 h-12 text-base" variant="secondary">
-                <Link href="/organizer/settings">Get Started</Link>
-              </Button>
-            )}
-            </motion.div>
+              <Link
+                href={plan.cta.href}
+                data-press
+                className={cn(buttonVariants({ size: "lg", variant: plan.highlighted ? "light" : "secondary" }), "mt-8 w-full")}
+              >
+                {plan.cta.label}
+              </Link>
+            </div>
           ))}
         </div>
 
-        {/* Bottom Note */}
-        <div className="mx-auto mt-14 max-w-3xl rounded-2xl border border-violet-100 bg-violet-50 p-6 text-center">
-          <p className="text-sm leading-7 text-slate-700">
-            <span className="font-semibold text-violet-700">
-              🎉 Promo Offer:
-            </span>{" "}
-            The new-organizer promo applies to both Free and Pro accounts. For
-            the first calendar month, DOMNI charges no platform fee—only
-            Paystack&apos;s payment processing charge is deducted from each sale.
-            Afterward, DOMNI charges 3% per paid order, with a ₦50 minimum.
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-[15px] leading-7 text-slate-600">
+          <p className="font-medium text-ink-800">Fees on paid sales</p>
+          <p className="mt-1">
+            In your first calendar month DOMNI takes no platform fee, only Paystack&apos;s processing charge. After that it&apos;s
+            3% per paid order, with a ₦50 minimum. Free tickets and free votes cost nothing.
           </p>
         </div>
       </div>

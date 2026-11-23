@@ -71,7 +71,7 @@ export function ErrorScreen({
       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-50">
         {offline ? <WifiOff className="h-7 w-7 text-violet-500" /> : <RefreshCw className={`h-7 w-7 text-violet-500 ${retrying ? "animate-spin" : ""}`} />}
       </div>
-      <h1 className="mt-5 font-display text-2xl font-bold text-ink-800">
+      <h1 className="mt-5 font-display text-2xl font-semibold text-ink-800">
         {offline ? "You're offline" : retrying ? "Reconnecting…" : "We couldn't load this page"}
       </h1>
       <p className="mt-2 max-w-md text-sm text-slate-500">
@@ -84,12 +84,12 @@ export function ErrorScreen({
           type="button"
           onClick={retry}
           disabled={retrying}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-domni-gradient px-6 text-sm font-semibold text-white shadow-glow hover:brightness-110 disabled:opacity-60"
+          className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-violet-500 px-6 text-sm font-semibold text-white hover:bg-violet-600 disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${retrying ? "animate-spin" : ""}`} />
           Try again
         </button>
-        <Link href={homeHref} className="inline-flex h-11 items-center rounded-full border border-slate-200 bg-white px-6 text-sm font-medium text-ink-800 hover:border-violet-300">
+        <Link href={homeHref} className="inline-flex h-11 items-center rounded-[10px] border border-slate-200 bg-white px-6 text-sm font-medium text-ink-800 hover:border-violet-300">
           Go home
         </Link>
       </div>

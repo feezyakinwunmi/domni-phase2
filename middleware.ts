@@ -11,6 +11,6 @@ export const config = {
      * Match all paths except static assets and images,
      * so the auth cookie stays fresh across navigation.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|api/paystack/webhook|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|txt|xml)$).*)",
   ],
 };

@@ -33,10 +33,11 @@ async function requirePayoutIfPaid(userId: string, pricePerVote: number) {
     : "Add your payout bank account in Settings → Payout account before running paid voting, so vote money is paid to you.";
 }
 
-export async function createCampaign(payload: unknown): Promise<ActionResult<{ campaignId: string }>> {
+export async function createCampaign(payload: unknown, expectedUserId?: string | null): Promise<ActionResult<{ campaignId: string }>> {
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "You need to be logged in to create a campaign." };
+    if (expectedUserId && expectedUserId !== user.id) return { ok: false, error: "This page was opened for a different account. Another account is now logged in on this browser — reload the page and check you're on the right account before saving." };
 
     const parsed = createCampaignSchema.safeParse(payload);
     if (!parsed.success) return { ok: false, error: formatZodIssue(parsed.error.issues[0]) };
@@ -213,7 +214,7 @@ export async function initializeVotePayment(input: { nomineeId: string; voterEma
       ]);
 
       revalidatePath(`/vote/${campaign.id}`);
-      return { status: "voted", message: `Thanks! Your vote for ${nominee.name} has been counted.` };
+      return { status: "voted", message: `Your vote for ${nominee.name} has been counted.` };
     }
 
     const publicKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;

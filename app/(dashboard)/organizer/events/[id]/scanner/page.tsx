@@ -73,7 +73,7 @@ export default function ScannerPage() {
       </Link>
 
       <div className="mb-4 flex items-end justify-between">
-        <h1 className="text-3xl font-bold">Ticket scanner</h1>
+        <h1 className="text-3xl font-semibold">Ticket scanner</h1>
         <p className="text-sm text-slate-500">
           Admitted this session: <strong className="text-slate-900">{admitted}</strong>
         </p>
@@ -98,7 +98,7 @@ export default function ScannerPage() {
           <p className="text-lg font-semibold">Checking…</p>
         ) : last ? (
           <>
-            <p className="text-2xl font-bold">
+            <p className="text-2xl font-semibold">
               {ICONS[last.result]} {last.message}
             </p>
             {last.photoUrl && (
@@ -132,7 +132,7 @@ export default function ScannerPage() {
             value={manual}
             onChange={(e) => setManual(e.target.value)}
             placeholder="Or type ticket number, e.g. DMN-7KQ2X9PA"
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 font-mono text-sm uppercase placeholder:normal-case placeholder:font-sans"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 font-mono text-sm placeholder:normal-case placeholder:font-sans"
           />
         </div>
         <button type="submit" disabled={!manual.trim() || busy} className="rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white disabled:opacity-50">

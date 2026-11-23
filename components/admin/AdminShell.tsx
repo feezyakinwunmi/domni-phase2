@@ -76,7 +76,7 @@ export function AdminShell({ adminEmail, children }: { adminEmail: string; child
       >
         <div className="mb-8 flex items-center justify-between">
           <span className="flex items-center gap-2 font-display text-lg font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-domni-gradient">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500">
               <ShieldCheck className="h-4 w-4" />
             </span>
             DOMNI Admin

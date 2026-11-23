@@ -176,7 +176,7 @@ export function RegistrationFormBuilder({ fields, onChange, nameLabel, emailLabe
 
       {previewing ? (
         <div className="mx-auto max-w-md rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-400">What attendees will see</p>
+          <p className="mb-4 text-xs font-semibold text-slate-400">What attendees will see</p>
           <RegistrationFields
             idPrefix="preview"
             previewOnly
@@ -197,7 +197,7 @@ export function RegistrationFormBuilder({ fields, onChange, nameLabel, emailLabe
           <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
             {GROUPS.map((group) => (
               <div key={group.key}>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{group.title}</p>
+                <p className="mb-2 text-[11px] font-semibold text-slate-400">{group.title}</p>
                 <div className="flex flex-wrap gap-1.5 lg:flex-col">
                   {FIELD_PRESETS.filter((p) => p.group === group.key).map((preset) => (
                     <button
@@ -238,7 +238,7 @@ export function RegistrationFormBuilder({ fields, onChange, nameLabel, emailLabe
                   onChange={(e) => onLabelsChange({ [builtin.key]: e.target.value })}
                 />
                 <span className="hidden text-xs text-slate-400 sm:inline">{builtin.hint}</span>
-                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500">Required</span>
+                <span className="rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500">Required</span>
               </div>
             ))}
 
@@ -269,7 +269,7 @@ export function RegistrationFormBuilder({ fields, onChange, nameLabel, emailLabe
                       onChange={(e) => update(field.id, { label: e.target.value })}
                     />
 
-                    <span className="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 sm:inline">
+                    <span className="hidden rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 sm:inline">
                       {FIELD_TYPE_LABELS[field.type]}
                     </span>
 
@@ -277,7 +277,7 @@ export function RegistrationFormBuilder({ fields, onChange, nameLabel, emailLabe
                       type="button"
                       onClick={() => update(field.id, { required: !field.required })}
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-[10px] font-semibold transition",
+                        "rounded-md px-2 py-0.5 text-[10px] font-semibold transition",
                         field.required ? "bg-violet-100 text-violet-700" : "bg-slate-50 text-slate-400 hover:text-slate-600"
                       )}
                       aria-pressed={field.required}

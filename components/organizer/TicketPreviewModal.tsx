@@ -66,7 +66,7 @@ export function TicketPreviewModal({ templateKey, customization, sample, onClose
     >
       <div className="max-h-[92vh] w-full max-w-[600px] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between px-2">
-          <h2 className="text-lg font-bold text-white">Ticket preview</h2>
+          <h2 className="text-lg font-semibold text-white">Ticket preview</h2>
           <button type="button" onClick={onClose} className="rounded-full p-1 text-white hover:bg-white/10" aria-label="Close preview">
             <X />
           </button>

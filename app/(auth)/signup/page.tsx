@@ -1,89 +1,151 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { signUp } from "../actions";
+import { MailCheck } from "lucide-react";
+import { signUp, resendConfirmation, type ActionState } from "../actions";
 import { Input } from "@/components/ui/input";
-import { Label, FieldError } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { FormNotice } from "@/components/auth/FormNotice";
 import { cn } from "@/lib/utils";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? "Creating account…" : "Create account"}
+    <Button type="submit" size="lg" className="w-full" loading={pending}>
+      {pending ? "Creating account" : "Create account"}
     </Button>
   );
 }
 
+const ROLES = [
+  { value: "ORGANIZER", label: "I organize events" },
+  { value: "ATTENDEE", label: "I attend events" },
+] as const;
+
 export default function SignupPage() {
   const [state, formAction] = useActionState(signUp, null);
-  const [role, setRole] = useState<"ATTENDEE" | "ORGANIZER">("ATTENDEE");
+  const [role, setRole] = useState<"ATTENDEE" | "ORGANIZER">("ORGANIZER");
+  const [resent, setResent] = useState<ActionState>(null);
+  const [resending, startResend] = useTransition();
 
   if (state?.success) {
+    const email = state.success;
     return (
-      <div className="text-center">
-        <h1 className="font-display text-2xl font-bold text-ink-800">Check your inbox</h1>
-        <p className="mt-3 text-sm text-slate-500">{state.success}</p>
+      <div>
+        <MailCheck className="h-8 w-8 text-violet-500" strokeWidth={1.5} />
+        <h1 className="mt-5 font-display text-[28px] font-medium tracking-[-0.01em] text-ink-800">Check your email</h1>
+        <p className="mt-3 text-[15px] leading-6 text-slate-500">
+          We sent a confirmation link to <span className="font-medium text-ink-800">{email}</span>. Open it on this
+          device to finish creating your account. It can take a minute to arrive, so check spam too.
+        </p>
+        <div className="mt-6 space-y-3">
+          {resent?.success && <FormNotice tone="success">{resent.success}</FormNotice>}
+          {resent?.error && <FormNotice tone="error">{resent.error}</FormNotice>}
+          <Button
+            variant="secondary"
+            size="lg"
+            className="w-full"
+            loading={resending}
+            onClick={() => startResend(async () => setResent(await resendConfirmation(email)))}
+          >
+            Resend email
+          </Button>
+          <Link href="/login" className="block py-2 text-center text-sm font-medium text-violet-600 hover:text-violet-700">
+            Back to log in
+          </Link>
+        </div>
       </div>
     );
   }
 
+  const v = state?.values;
+
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-ink-800">Create your account</h1>
-      <p className="mt-2 text-sm text-slate-500">Start selling tickets in minutes.</p>
+      <h1 className="font-display text-[28px] font-medium tracking-[-0.01em] text-ink-800">Create your account</h1>
+      <p className="mt-2 text-[15px] text-slate-500">Free to start. Your first event can be live today.</p>
 
-      <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-1">
-        {(["ATTENDEE", "ORGANIZER"] as const).map((r) => (
-          <button
-            key={r}
-            type="button"
-            onClick={() => setRole(r)}
-            className={cn(
-              "rounded-lg py-2 text-sm font-medium transition-colors",
-              role === r ? "bg-white text-ink-800 shadow-soft" : "text-slate-500"
+      <form action={formAction} className="mt-8 space-y-5">
+        <fieldset>
+          <legend className="sr-only">How will you use DOMNI?</legend>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+            {ROLES.map((r) => (
+              <label
+                key={r.value}
+                className={cn(
+                  "flex h-10 cursor-pointer items-center justify-center rounded-lg text-sm transition-colors",
+                  role === r.value ? "bg-white font-medium text-ink-800 shadow-soft" : "text-slate-500 hover:text-ink-800"
+                )}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={r.value}
+                  checked={role === r.value}
+                  onChange={() => setRole(r.value)}
+                  className="sr-only"
+                />
+                {r.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {state?.error && (
+          <FormNotice tone="error">
+            {state.error}
+            {state.error.includes("already exists") && (
+              <Link href="/login" className="mt-1 block font-medium underline underline-offset-2">
+                Go to log in
+              </Link>
             )}
-          >
-            {r === "ATTENDEE" ? "I'm attending events" : "I'm creating events"}
-          </button>
-        ))}
-      </div>
+          </FormNotice>
+        )}
 
-      <form action={formAction} className="mt-6 space-y-4">
-        <input type="hidden" name="role" value={role} />
         <div>
           <Label htmlFor="fullName">Full name</Label>
-          <Input id="fullName" name="fullName" placeholder="Ada Nwosu" required />
+          <Input
+            id="fullName"
+            name="fullName"
+            autoComplete="name"
+            placeholder="Ada Nwosu"
+            defaultValue={v?.fullName ?? ""}
+            key={`n-${v?.fullName ?? ""}`}
+            required
+          />
         </div>
         <div>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" placeholder="you@school.edu" required />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="you@example.com"
+            defaultValue={v?.email ?? ""}
+            key={`e-${v?.email ?? ""}`}
+            required
+          />
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
-          <Input id="password" name="password" type="password" placeholder="At least 8 characters" required />
+          <PasswordInput id="password" name="password" autoComplete="new-password" minLength={8} required />
+          <p className="mt-1.5 text-[13px] text-slate-500">At least 8 characters</p>
         </div>
-
-        {state?.error && <FieldError>{state.error}</FieldError>}
 
         <SubmitButton />
       </form>
 
-      <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-slate-100" />
-        <span className="text-xs text-slate-400">or continue with</span>
-        <div className="h-px flex-1 bg-slate-100" />
-      </div>
-
-      {/* <OAuthButtons /> */}
-
       <p className="mt-8 text-center text-sm text-slate-500">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-violet-500 hover:text-violet-600">
+        <Link href="/login" className="font-medium text-violet-600 hover:text-violet-700">
           Log in
         </Link>
       </p>

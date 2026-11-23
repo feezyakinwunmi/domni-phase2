@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Script from "next/script";
+import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
+import { startNavProgress } from "@/components/ui/nav-progress";
 import { AlertCircle, Loader2, Minus, Plus, Ticket, X } from "lucide-react";
 import { initializeTicketPurchase, verifyTicketPurchase } from "@/lib/actions/tickets";
 import { RegistrationFields } from "@/components/forms/RegistrationFields";
 import { validateRegistration, type RegistrationFieldDef } from "@/lib/event-details";
 import { formatNaira } from "@/lib/format";
 import { useSubmitLock } from "@/lib/use-submit-lock";
+import { ensurePaystack, PAYSTACK_UNAVAILABLE } from "@/lib/paystack-client";
 
 interface TicketModalProps {
   ticketTypeId: string;
@@ -36,6 +39,7 @@ export function TicketModal({
   nameLabel,
   emailLabel,
 }: TicketModalProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -88,12 +92,13 @@ export function TicketModal({
       }
 
       if (res.status === "issued") {
-        window.location.href = res.redirect;
+        startNavProgress();
+        router.push(res.redirect);
         return;
       }
 
-      if (!window.PaystackPop) {
-        setError("The payment window is still loading. Please try again in a moment.");
+      if (!(await ensurePaystack()) || !window.PaystackPop) {
+        setError(PAYSTACK_UNAVAILABLE);
         setLoading(false);
         return;
       }
@@ -109,7 +114,8 @@ export function TicketModal({
           verifyTicketPurchase(response.reference)
             .then((verifyRes) => {
               if (verifyRes.success) {
-                window.location.href = verifyRes.redirect;
+                startNavProgress();
+                router.push(verifyRes.redirect);
               } else {
                 setError(verifyRes.error);
                 setLoading(false);
@@ -129,127 +135,145 @@ export function TicketModal({
 
   return (
     <>
-      {!isFree && <Script src="https://js.paystack.co/v1/inline.js" strategy="lazyOnload" />}
-
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          if (!isFree) void ensurePaystack(); // warm up the payment window while they fill the form
+        }}
         disabled={disabled}
         title={disabled ? disabledReason : undefined}
-        className={`mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-          disabled ? "cursor-not-allowed bg-slate-200 text-slate-500" : "bg-violet-600 text-white hover:bg-violet-700"
+        className={`mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium transition-colors ${
+          disabled ? "bg-slate-100 text-slate-500" : "bg-violet-500 text-white hover:bg-violet-600"
         }`}
       >
-        <Ticket className="h-4 w-4" />
-        {disabled ? disabledReason || "Unavailable" : isFree ? "Register for free" : "Get tickets"}
+        {!disabled && <Ticket className="h-4 w-4" />}
+        {disabled ? disabledReason || "Unavailable" : isFree ? "Register" : "Get tickets"}
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-[999] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
-          onClick={() => !loading && setOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Register for ${ticketTitle}`}
-        >
+      {open &&
+        createPortal(
           <div
-            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6 sm:rounded-3xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[999] flex items-end justify-center bg-ink-900/50 sm:items-center sm:p-4"
+            onClick={() => !loading && setOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`tt-title-${ticketTypeId}`}
           >
-            <div className="mb-6 flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-ink-800">{ticketTitle}</h2>
-                <p className="text-sm text-slate-500">{formatNaira(priceKobo)} per ticket</p>
-              </div>
-              <button type="button" onClick={() => setOpen(false)} disabled={loading} className="rounded-full p-1 hover:bg-slate-100" aria-label="Close">
-                <X />
-              </button>
-            </div>
-
-            <form
-              noValidate
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleContinue();
-              }}
+            <div
+              className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-white motion-safe:animate-[rise_300ms_cubic-bezier(0.22,1,0.36,1)] sm:rounded-2xl"
+              onClick={(e) => e.stopPropagation()}
             >
-              <RegistrationFields
-                idPrefix={`tt-${ticketTypeId}`}
-                nameLabel={nameLabel}
-                emailLabel={emailLabel}
-                name={name}
-                email={email}
-                onNameChange={(v) => {
-                  setName(v);
-                  clearFieldError("__name");
-                }}
-                onEmailChange={(v) => {
-                  setEmail(v);
-                  clearFieldError("__email");
-                }}
-                fields={registrationFields}
-                answers={answers}
-                onAnswerChange={(id, v) => {
-                  setAnswers((prev) => ({ ...prev, [id]: v }));
-                  clearFieldError(id);
-                }}
-                errors={fieldErrors}
-              />
-
-              <div className="mb-5 mt-6 flex items-center justify-between rounded-xl border border-slate-200 p-3">
-                <span className="text-sm font-medium text-slate-600">Quantity</span>
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    disabled={quantity <= 1}
-                    className="rounded-lg p-1 hover:bg-slate-100 disabled:opacity-30"
-                    aria-label="Fewer tickets"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <span className="w-6 text-center text-lg font-bold" aria-live="polite">
-                    {quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
-                    disabled={quantity >= maxQty}
-                    className="rounded-lg p-1 hover:bg-slate-100 disabled:opacity-30"
-                    aria-label="More tickets"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
+              <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+                <div className="min-w-0">
+                  <h2 id={`tt-title-${ticketTypeId}`} className="truncate text-lg font-medium text-ink-800">
+                    {ticketTitle}
+                  </h2>
+                  <p className="text-sm text-slate-500">{isFree ? "Free" : `${formatNaira(priceKobo)} per ticket`}</p>
                 </div>
-              </div>
-              {quantity >= maxQty && maxQty > 1 && (
-                <p className="-mt-3 mb-4 text-xs text-slate-400">Maximum {maxQty} per order.</p>
-              )}
-
-              <div className="mb-5 flex justify-between rounded-xl bg-slate-50 p-4">
-                <span>Total</span>
-                <span className="font-bold">{formatNaira(priceKobo * quantity)}</span>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  disabled={loading}
+                  className="-mr-2 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                  aria-label="Close"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
 
-              {error && (
-                <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
-                  <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                  {error}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-3 font-semibold text-white transition hover:bg-violet-700 disabled:opacity-60"
+              <form
+                noValidate
+                className="flex min-h-0 flex-1 flex-col"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleContinue();
+                }}
               >
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                {loading ? "Please wait…" : isFree ? "Confirm registration" : "Continue to payment"}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+                <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5">
+                  <RegistrationFields
+                    idPrefix={`tt-${ticketTypeId}`}
+                    nameLabel={nameLabel}
+                    emailLabel={emailLabel}
+                    name={name}
+                    email={email}
+                    onNameChange={(v) => {
+                      setName(v);
+                      clearFieldError("__name");
+                    }}
+                    onEmailChange={(v) => {
+                      setEmail(v);
+                      clearFieldError("__email");
+                    }}
+                    fields={registrationFields}
+                    answers={answers}
+                    onAnswerChange={(id, v) => {
+                      setAnswers((prev) => ({ ...prev, [id]: v }));
+                      clearFieldError(id);
+                    }}
+                    errors={fieldErrors}
+                  />
+
+                  {maxQty > 1 && (
+                    <div className="mt-6 flex items-center justify-between">
+                      <span className="text-sm font-medium text-ink-700">Tickets</span>
+                      <div className="flex items-center rounded-[10px] border border-slate-200">
+                        <button
+                          type="button"
+                          onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                          disabled={quantity <= 1}
+                          className="flex h-11 w-11 items-center justify-center text-ink-800 hover:bg-slate-50 disabled:text-slate-300"
+                          aria-label="Fewer tickets"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="w-10 text-center text-base font-medium tabular-nums" aria-live="polite">
+                          {quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                          disabled={quantity >= maxQty}
+                          className="flex h-11 w-11 items-center justify-center text-ink-800 hover:bg-slate-50 disabled:text-slate-300"
+                          aria-label="More tickets"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {quantity >= maxQty && maxQty > 1 && <p className="mt-2 text-right text-[13px] text-slate-500">Maximum {maxQty} per order</p>}
+
+                  {error && (
+                    <div role="alert" className="mt-5 flex items-start gap-2 rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      {error}
+                    </div>
+                  )}
+                </div>
+
+                <div className="border-t border-slate-100 px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4">
+                  {!isFree && (
+                    <div className="mb-3 flex items-baseline justify-between text-sm">
+                      <span className="text-slate-500">Total</span>
+                      <span className="text-lg font-medium tabular-nums text-ink-800">{formatNaira(priceKobo * quantity)}</span>
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-violet-500 text-[15px] font-medium text-white transition-colors hover:bg-violet-600 disabled:opacity-70"
+                  >
+                    {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {loading ? (isFree ? "Registering" : "Opening payment") : isFree ? "Confirm registration" : "Continue to payment"}
+                  </button>
+                  {!isFree && <p className="mt-2 text-center text-xs text-slate-500">Secure payment by Paystack</p>}
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

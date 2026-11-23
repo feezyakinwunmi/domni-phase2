@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarPlus, Check, Circle, MapPin, Vote } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { compactNaira, fillDays } from "@/lib/admin";
 import { formatDate, formatNaira, formatTime } from "@/lib/format";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ColumnChart } from "@/components/ui/column-chart";
 import { Badge, Card, StatTile, STATUS_TONE } from "@/components/ui/panel";
 
@@ -53,26 +54,22 @@ export default async function DashboardOverviewPage() {
     { done: events.some((e) => e.status === "PUBLISHED"), label: "Publish an event and share the link", href: events[0] ? `/organizer/events/${events[0].id}` : "/organizer/events/new" },
   ];
   const showChecklist = checklist.some((c) => !c.done);
-  const firstName = (profile?.fullName || user.email || "").split(/[\s@]/)[0];
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-sm font-medium text-violet-600">{now.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" })}</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink-800">Welcome back{firstName ? `, ${firstName}` : ""}</h1>
-          <p className="mt-1.5 text-sm text-slate-500">Here's how your events are doing.</p>
+          <h1 className="font-display text-[28px] font-medium tracking-[-0.01em] text-ink-800">Overview</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {now.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lagos" })}
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/organizer/voting/new">
-            <Button variant="secondary" className="gap-2">
-              <Vote className="h-4 w-4" /> New campaign
-            </Button>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <Link href="/organizer/voting/new" data-press className={buttonVariants({ variant: "secondary" })}>
+            <Vote className="h-4 w-4" /> New campaign
           </Link>
-          <Link href="/organizer/events/new">
-            <Button className="gap-2">
-              <CalendarPlus className="h-4 w-4" /> Create event
-            </Button>
+          <Link href="/organizer/events/new" data-press className={buttonVariants()}>
+            <CalendarPlus className="h-4 w-4" /> Create event
           </Link>
         </div>
       </div>
@@ -120,9 +117,9 @@ export default async function DashboardOverviewPage() {
             </div>
             <p className="mt-4 font-semibold text-ink-800">No upcoming events</p>
             <p className="mt-1 max-w-sm text-sm text-slate-500">Create an event to start selling tickets and collecting registrations.</p>
-            <Link href="/organizer/events/new" className="mt-5">
-              <Button>Create an event</Button>
-            </Link>
+            <Link href="/organizer/events/new" data-press className={cn(buttonVariants(), "mt-5")}>
+Create an event
+</Link>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
@@ -170,13 +167,13 @@ function EventCard({ event, now }: { event: EventWithTickets; now: Date }) {
   return (
     <Link
       href={`/organizer/events/${event.id}`}
-      className="group flex gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-soft"
+      className="group flex gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-violet-200 hover:shadow-soft"
     >
-      <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-domni-gradient">
+      <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-violet-500">
         {event.coverImage && <img src={event.coverImage} alt="" className="h-full w-full object-cover" />}
         <div className="absolute inset-x-1.5 bottom-1.5 rounded-lg bg-white/95 py-0.5 text-center leading-tight shadow-sm">
-          <p className="text-[10px] font-semibold uppercase text-violet-600">{start.toLocaleDateString("en-NG", { month: "short", timeZone: "Africa/Lagos" })}</p>
-          <p className="text-base font-bold text-ink-800">{start.toLocaleDateString("en-NG", { day: "numeric", timeZone: "Africa/Lagos" })}</p>
+          <p className="text-[10px] font-semibold text-violet-600">{start.toLocaleDateString("en-NG", { month: "short", timeZone: "Africa/Lagos" })}</p>
+          <p className="text-base font-semibold text-ink-800">{start.toLocaleDateString("en-NG", { day: "numeric", timeZone: "Africa/Lagos" })}</p>
         </div>
       </div>
 

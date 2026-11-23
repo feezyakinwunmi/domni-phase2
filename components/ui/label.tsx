@@ -15,5 +15,9 @@ export function Label({
 
 export function FieldError({ children }: { children?: string }) {
   if (!children) return null;
-  return <p className="mt-1.5 text-xs text-red-500">{children}</p>;
+  return (
+    <p role="alert" className="mt-1.5 text-[13px] text-red-600">
+      {children}
+    </p>
+  );
 }

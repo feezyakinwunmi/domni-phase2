@@ -191,7 +191,7 @@ export function TicketTypeEditor({
             ) : (
               <Link
                 href="/organizer/settings"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-4 text-[13px] font-medium text-amber-700 hover:bg-amber-100"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-amber-200 bg-amber-50 px-4 text-[13px] font-medium text-amber-700 hover:bg-amber-100"
               >
                 <Lock className="h-3.5 w-3.5" /> Customize (Pro)
               </Link>

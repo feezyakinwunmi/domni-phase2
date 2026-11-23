@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -12,11 +13,51 @@
   }
 
   ::selection {
-    @apply bg-violet-400/30 text-ink-900;
+    @apply bg-violet-200 text-ink-900;
   }
 
   *:focus-visible {
-    @apply outline-none ring-2 ring-violet-400 ring-offset-2 ring-offset-white;
+    @apply outline-none ring-2 ring-violet-500 ring-offset-2 ring-offset-white;
+  }
+
+  /* Taps respond immediately (no 300ms double-tap wait) and without the grey flash. */
+  a,
+  button,
+  [role="button"],
+  label,
+  summary,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Every button visibly presses, so a tap always looks registered. */
+  button:not(:disabled),
+  [role="button"],
+  a[data-press] {
+    transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  button:not(:disabled):active,
+  [role="button"]:active,
+  a[data-press]:active {
+    transform: scale(0.97);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* iOS zooms into inputs under 16px; keep them at 16px on phones. */
+  @media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 }
 
@@ -65,5 +106,27 @@
       transition-duration: 0.001ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* One entrance on load: a short fade and rise. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Skeletons fade in after a short delay, so fast pages never flash them. */
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

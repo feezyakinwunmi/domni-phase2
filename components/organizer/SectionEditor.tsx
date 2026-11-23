@@ -121,7 +121,7 @@ export function SectionEditor({
       </div>
 
       <div className="mt-5 space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Ticket types</p>
+        <p className="text-xs font-semibold text-slate-400">Ticket types</p>
         {ticketTypes.map((tt, ttIndex) => (
           <TicketTypeEditor
             key={tt.id}

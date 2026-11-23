@@ -84,8 +84,8 @@ export default async function TicketSuccessPage({
       <main className="flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4 text-center">
         {/* Re-check every few seconds while Paystack's webhook settles the payment. */}
         <meta httpEquiv="refresh" content="5" />
-        <Clock className="h-10 w-10 animate-pulse text-violet-500" />
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">Confirming your payment…</h1>
+        <Clock className="h-10 w-10 text-violet-500" />
+        <h1 className="mt-4 text-2xl font-semibold text-slate-900">Confirming your payment…</h1>
         <p className="mt-2 max-w-sm text-sm text-slate-500">
           This usually takes a few seconds. This page refreshes automatically — please don't pay again.
         </p>
@@ -107,8 +107,8 @@ export default async function TicketSuccessPage({
   return (
     <main className="min-h-screen bg-slate-100 px-2 py-10 print:bg-white print:p-0">
       <div className="mx-auto mb-8 max-w-xl text-center print:hidden">
-        <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">You're in 🎉</p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900">
+        <p className="text-sm font-semibold text-emerald-600">You're in</p>
+        <h1 className="mt-2 text-3xl font-semibold text-slate-900">
           {tickets.length > 1 ? `Your ${tickets.length} tickets` : "Your ticket"}
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -120,12 +120,12 @@ export default async function TicketSuccessPage({
         {tickets.map((t, i) => (
           <section key={t.id} className="flex flex-col items-center print:break-after-page" aria-label={`Ticket ${i + 1}`}>
             {tickets.length > 1 && (
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400 print:hidden">
+              <p className="mb-3 text-xs font-semibold text-slate-400 print:hidden">
                 Ticket {i + 1} of {tickets.length}
               </p>
             )}
             {t.status !== "VALID" && (
-              <p className="mb-3 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
+              <p className="mb-3 rounded-md bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
                 {t.status === "CHECKED_IN" ? "Already checked in" : `This ticket is ${t.status.toLowerCase()}`}
               </p>
             )}

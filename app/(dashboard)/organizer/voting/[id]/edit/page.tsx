@@ -45,7 +45,7 @@ export default async function EditCampaignPage({ params }: EditCampaignPageProps
       <div className="mb-6 flex items-center justify-between">
         <div>
           <p className="text-sm font-medium text-violet-600">Edit campaign</p>
-          <h1 className="mt-1 text-3xl font-bold text-slate-900">{campaign.title}</h1>
+          <h1 className="mt-1 text-3xl font-semibold text-slate-900">{campaign.title}</h1>
         </div>
         <Link
           href={`/organizer/voting/${campaign.id}`}

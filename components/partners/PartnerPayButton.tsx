@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import { startPartnerPayment, verifyPartnerPayment } from "@/lib/actions/partners";
 import { formatNaira } from "@/lib/format";
 import { useSubmitLock } from "@/lib/use-submit-lock";
+import { ensurePaystack, PAYSTACK_UNAVAILABLE } from "@/lib/paystack-client";
 
 export function PartnerPayButton({ applicationId, amountKobo }: { applicationId: string; amountKobo: number }) {
   const router = useRouter();
@@ -25,8 +25,8 @@ export function PartnerPayButton({ applicationId, amountKobo }: { applicationId:
         setError(res.error);
         return setBusy(false);
       }
-      if (!window.PaystackPop) {
-        setError("The payment window is still loading. Please try again in a moment.");
+      if (!(await ensurePaystack()) || !window.PaystackPop) {
+        setError(PAYSTACK_UNAVAILABLE);
         return setBusy(false);
       }
       window.PaystackPop.setup({
@@ -50,13 +50,11 @@ export function PartnerPayButton({ applicationId, amountKobo }: { applicationId:
   }
 
   return (
-    <div>
-      <Script src="https://js.paystack.co/v1/inline.js" strategy="lazyOnload" />
-      <button
+    <div><button
         type="button"
         onClick={pay}
         disabled={busy}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-domni-gradient font-semibold text-white shadow-glow disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-500 font-semibold text-white disabled:opacity-60"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
         {busy ? "Please wait…" : `Pay ${formatNaira(amountKobo)} securely`}

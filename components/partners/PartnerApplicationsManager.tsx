@@ -67,14 +67,14 @@ function Row({ app }: { app: ManagedApplication }) {
           {app.logoUrl ? (
             <img src={app.logoUrl} alt="" className="max-h-full max-w-full object-contain p-1" />
           ) : (
-            <span className="text-lg font-bold text-slate-300">{app.companyName.charAt(0)}</span>
+            <span className="text-lg font-semibold text-slate-300">{app.companyName.charAt(0)}</span>
           )}
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-semibold text-ink-800">{app.companyName}</p>
-            <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset", TONES[app.status])}>
+            <span className={cn("rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset", TONES[app.status])}>
               {STATUS_LABELS[app.status as ApplicationStatus] ?? app.status}
             </span>
           </div>

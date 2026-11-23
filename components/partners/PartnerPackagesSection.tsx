@@ -26,11 +26,11 @@ const ICONS: Record<PartnerCategory, React.ComponentType<{ className?: string }>
 
 function PriceTag({ pkg, dark }: { pkg: PublicPackage; dark?: boolean }) {
   if (pkg.pricingModel === "ON_REQUEST") {
-    return <p className={cn("text-2xl font-bold", dark ? "text-white" : "text-ink-800")}>Price on request</p>;
+    return <p className={cn("text-2xl font-semibold", dark ? "text-white" : "text-ink-800")}>Price on request</p>;
   }
   const per = pkg.pricingModel === "PER_SQM" ? "per m²" : pkg.pricingModel === "PER_UNIT" ? `per ${unitNoun(pkg, 1)}` : null;
   return (
-    <p className={cn("font-display text-3xl font-bold tracking-tight", dark ? "text-white" : "text-ink-800")}>
+    <p className={cn("font-display text-3xl font-semibold tracking-tight", dark ? "text-white" : "text-ink-800")}>
       {formatNaira(pkg.priceKobo)}
       {per && <span className={cn("ml-1 text-sm font-medium", dark ? "text-white/60" : "text-slate-500")}>{per}</span>}
     </p>
@@ -56,12 +56,12 @@ function PackageCard({ pkg, onBook }: { pkg: PublicPackage; onBook: () => void }
   return (
     <article
       className={cn(
-        "relative flex flex-col rounded-3xl border p-6 transition",
-        dark ? "border-transparent bg-ink-800 text-white shadow-glow" : "border-slate-200 bg-white hover:border-violet-200 hover:shadow-soft"
+        "relative flex flex-col rounded-2xl border p-6 transition",
+        dark ? "border-transparent bg-ink-800 text-white" : "border-slate-200 bg-white hover:border-violet-200 hover:shadow-soft"
       )}
     >
       {pkg.highlight && (
-        <span className="absolute -top-3 left-6 rounded-full bg-domni-gradient px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow">
+        <span className="absolute -top-3 left-6 rounded-md bg-violet-500 px-3 py-1 text-[11px] font-semibold text-white shadow">
           Most popular
         </span>
       )}
@@ -69,7 +69,7 @@ function PackageCard({ pkg, onBook }: { pkg: PublicPackage; onBook: () => void }
         <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", dark ? "bg-white/10 text-violet-200" : "bg-violet-50 text-violet-600")}>
           <Icon className="h-5 w-5" />
         </span>
-        <h3 className="text-lg font-bold">{pkg.title}</h3>
+        <h3 className="text-lg font-semibold">{pkg.title}</h3>
       </div>
 
       <div className="mt-5">
@@ -104,7 +104,7 @@ function PackageCard({ pkg, onBook }: { pkg: PublicPackage; onBook: () => void }
           disabled={soldOut}
           className={cn(
             "mt-2 h-11 w-full rounded-xl text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
-            dark ? "bg-white text-ink-800 hover:bg-violet-50" : "bg-domni-gradient text-white hover:brightness-110"
+            dark ? "bg-white text-ink-800 hover:bg-violet-50" : "bg-violet-500 text-white hover:bg-violet-600"
           )}
         >
           {soldOut ? "Fully booked" : !pkg.requiresApproval && pkg.pricingModel !== "ON_REQUEST" && pkg.priceKobo > 0 ? "Book now" : "Apply"}
@@ -122,7 +122,7 @@ export function PartnerPackagesSection({ packages }: { packages: PublicPackage[]
     <div className="space-y-12">
       {groups.map((g) => (
         <section key={g.category}>
-          <h3 className="font-display text-xl font-bold text-ink-800">{CATEGORY_META[g.category].plural}</h3>
+          <h3 className="font-display text-xl font-semibold text-ink-800">{CATEGORY_META[g.category].plural}</h3>
           <p className="mt-1 text-sm text-slate-500">{CATEGORY_META[g.category].blurb}</p>
           <div className={cn("mt-6 grid gap-5", g.items.length >= 3 ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-2")}>
             {g.items.map((pkg) => (
