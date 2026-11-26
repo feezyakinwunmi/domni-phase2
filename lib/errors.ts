@@ -17,7 +17,7 @@ export function isUuid(value: unknown): value is string {
  * and useful to show an end user. The raw error is always logged server-side.
  */
 export function toUserMessage(err: unknown, fallback = "Something went wrong. Please try again."): string {
-  console.error("[domni]", err);
+  console.error("[domnine]", err);
 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     switch (err.code) {

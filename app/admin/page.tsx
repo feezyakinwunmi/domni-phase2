@@ -79,13 +79,13 @@ export default async function AdminOverviewPage() {
 
   const alerts = [
     refundsNeeded > 0 && { text: `${refundsNeeded} payment(s) need a refund (tickets sold out after payment)`, href: "/admin/transactions?flag=refund" },
-    manualOrgs > 0 && { text: `${manualOrgs} organizer(s) have sales that settled to DOMNI and need a manual payout`, href: "/admin/payouts" },
+    manualOrgs > 0 && { text: `${manualOrgs} organizer(s) have sales that settled to DOMNINE and need a manual payout`, href: "/admin/payouts" },
     stalePending > 0 && { text: `${stalePending} payment(s) pending for over an hour — check them in Paystack`, href: "/admin/transactions?status=PENDING" },
   ].filter(Boolean) as { text: string; href: string }[];
 
   return (
     <>
-      <PageHeader title="Overview" description="Everything happening on DOMNI at a glance." />
+      <PageHeader title="Overview" description="Everything happening on DOMNINE at a glance." />
 
       {alerts.length > 0 && (
         <div className="mb-6 space-y-2">
@@ -101,7 +101,7 @@ export default async function AdminOverviewPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Sales volume (tickets, votes, partners)" value={compactNaira(Number(sales?.gross ?? 0))} hint={`${Number(sales?.count ?? 0).toLocaleString()} paid orders`} />
-        <StatTile label="DOMNI fees earned" value={compactNaira(Number(sales?.fees ?? 0))} hint="From tickets, votes & partner packages" />
+        <StatTile label="DOMNINE fees earned" value={compactNaira(Number(sales?.fees ?? 0))} hint="From tickets, votes & partner packages" />
         <StatTile label="Pro revenue" value={compactNaira(Number(pro?.gross ?? 0))} hint={`${proUsers} active Pro account(s)`} />
         <StatTile label="Users" value={users.toLocaleString()} hint={`${organizers} organizers · +${newUsers30} in 30 days`} />
         <StatTile label="Events" value={events.toLocaleString()} hint={`${publishedEvents} published`} />

@@ -38,9 +38,9 @@ function getEvent(slug: string) {
 export async function generateMetadata({ params }: EventDetailsPageProps): Promise<Metadata> {
   const { slug } = await params;
   const event = await getEvent(slug).catch(() => null);
-  if (!event) return { title: "Event not found — DOMNI" };
+  if (!event) return { title: "Event not found — DOMNINE" };
   return {
-    title: `${event.title} — DOMNI`,
+    title: `${event.title} — DOMNINE`,
     description: event.description?.slice(0, 160) ?? undefined,
     openGraph: event.coverImage ? { images: [event.coverImage] } : undefined,
   };

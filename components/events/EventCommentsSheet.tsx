@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useSubmitLock } from "@/lib/use-submit-lock";
 
 const MAX = 1000;
-const NAME_KEY = "domni:comment-name";
+const NAME_KEY = "domnine:comment-name";
 
 // Soft, readable avatar tints; picked by name so a person keeps their color.
 const TINTS = ["bg-violet-100 text-violet-700", "bg-sky-100 text-sky-700", "bg-emerald-100 text-emerald-700", "bg-amber-100 text-amber-800", "bg-rose-100 text-rose-700", "bg-teal-100 text-teal-700"];

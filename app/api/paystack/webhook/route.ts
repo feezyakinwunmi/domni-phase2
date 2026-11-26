@@ -9,7 +9,7 @@ import { verifyPartnerPayment } from "@/lib/actions/partners";
 export async function POST(req: Request) {
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) {
-    console.error("[domni] PAYSTACK_SECRET_KEY is not set — rejecting webhook");
+    console.error("[domnine] PAYSTACK_SECRET_KEY is not set — rejecting webhook");
     return NextResponse.json({ error: "Not configured" }, { status: 500 });
   }
 
@@ -32,19 +32,19 @@ export async function POST(req: Request) {
         await verifyProUpgrade(reference);
       } else if (transaction?.type === "TICKET_PURCHASE") {
         const result = await verifyTicketPurchase(reference);
-        if (!result.success) console.error("[domni] webhook ticket verify failed", reference, result.error);
+        if (!result.success) console.error("[domnine] webhook ticket verify failed", reference, result.error);
       } else if (transaction?.type === "VOTE_PURCHASE") {
         const result = await verifyVotePurchase(reference);
-        if (!result.success) console.error("[domni] webhook vote verify failed", reference, result.error);
+        if (!result.success) console.error("[domnine] webhook vote verify failed", reference, result.error);
       } else if (transaction?.type === "PARTNER_PAYMENT") {
         const result = await verifyPartnerPayment(reference);
-        if (!result.success) console.error("[domni] webhook partner verify failed", reference, result.error);
+        if (!result.success) console.error("[domnine] webhook partner verify failed", reference, result.error);
       }
     }
 
     return NextResponse.json({ received: true });
   } catch (err) {
-    console.error("[domni] webhook error", err);
+    console.error("[domnine] webhook error", err);
     // 500 makes Paystack retry later, which is what we want for transient DB errors.
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
   }

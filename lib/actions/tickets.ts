@@ -414,7 +414,7 @@ export async function verifyTicketPurchase(reference: string): Promise<VerifyRes
             },
           },
         })
-        .catch((e) => console.error("[domni] fee bookkeeping failed", e));
+        .catch((e) => console.error("[domnine] fee bookkeeping failed", e));
     }
 
     revalidatePath(`/events/${ticketType.section.event.slug}`);
@@ -427,5 +427,5 @@ export async function verifyTicketPurchase(reference: string): Promise<VerifyRes
 async function flagRefund(transactionId: string, metadata: TicketPurchaseMetadata) {
   await prisma.transaction
     .update({ where: { id: transactionId }, data: { metadata: { ...metadata, needsRefund: true } } })
-    .catch((e) => console.error("[domni] failed to flag refund", e));
+    .catch((e) => console.error("[domnine] failed to flag refund", e));
 }

@@ -18,7 +18,7 @@ const config: Config = {
           600: "#1B2036",
         },
         // Primary purple system
-        // Brand purple from the DOMNI mark. One solid accent, never a gradient.
+        // Brand purple from the DOMNINE mark. One solid accent, never a gradient.
         violet: {
           50: "#F3F1FE",
           100: "#E6E2FC",

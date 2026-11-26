@@ -11,7 +11,7 @@ import type { TicketCustomization } from "@/components/tickets/types";
 import { TicketActions } from "./TicketActions";
 import { DownloadableTicket } from "@/components/tickets/DownloadableTicket";
 
-export const metadata = { title: "Your tickets — DOMNI", robots: { index: false } };
+export const metadata = { title: "Your tickets — DOMNINE", robots: { index: false } };
 
 const ticketInclude = {
   ticketType: { include: { ticketTemplate: true, section: { include: { event: true } } } },

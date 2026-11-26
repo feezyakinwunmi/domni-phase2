@@ -87,19 +87,19 @@ export default async function AdminPayoutsPage() {
     <>
       <PageHeader
         title="Payouts"
-        description="Sales with a connected payout account settle straight to the organizer's bank via Paystack. Anything that settled to DOMNI must be transferred manually."
+        description="Sales with a connected payout account settle straight to the organizer's bank via Paystack. Anything that settled to DOMNINE must be transferred manually."
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Organizer sales (gross)" value={compactNaira(totals.gross)} />
-        <StatTile label="DOMNI fees" value={compactNaira(totals.fees)} />
+        <StatTile label="DOMNINE fees" value={compactNaira(totals.fees)} />
         <StatTile label="Paid directly to organizers" value={compactNaira(totals.direct)} hint="Settled by Paystack split" />
         <StatTile label="Owed (manual transfer)" value={compactNaira(totals.owed)} tone={totals.owed > 0 ? "warning" : "default"} />
       </div>
 
       {unconnected.length > 0 && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <strong>{unconnected.length}</strong> organizer(s) have live paid events but no payout account, so new sales settle to DOMNI:{" "}
+          <strong>{unconnected.length}</strong> organizer(s) have live paid events but no payout account, so new sales settle to DOMNINE:{" "}
           {unconnected.map((u, i) => (
             <span key={u.id}>
               {i > 0 && ", "}
@@ -110,7 +110,7 @@ export default async function AdminPayoutsPage() {
       )}
 
       <Card>
-        <Table head={["Organizer", "Payout account", "Orders", "Gross", "DOMNI fee", "Paid direct", "Owed", ""]} empty="No paid sales yet.">
+        <Table head={["Organizer", "Payout account", "Orders", "Gross", "DOMNINE fee", "Paid direct", "Owed", ""]} empty="No paid sales yet.">
           {data.map((d) => (
             <tr key={d.org}>
               <Td>
@@ -139,7 +139,7 @@ export default async function AdminPayoutsPage() {
         </Table>
       </Card>
       <p className="mt-3 text-xs text-slate-400">
-        Net amounts use Paystack's actual fee where it was reported, otherwise DOMNI's estimate.
+        Net amounts use Paystack's actual fee where it was reported, otherwise DOMNINE's estimate.
       </p>
     </>
   );

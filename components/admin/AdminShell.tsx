@@ -59,7 +59,7 @@ export function AdminShell({ adminEmail, children }: { adminEmail: string; child
     <div className="min-h-screen bg-slate-50">
       <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-ink-800 px-4 text-white lg:hidden">
         <span className="flex items-center gap-2 font-display font-semibold">
-          <ShieldCheck className="h-5 w-5 text-violet-300" /> DOMNI Admin
+          <ShieldCheck className="h-5 w-5 text-violet-300" /> DOMNINE Admin
         </span>
         <button onClick={() => setOpen(true)} className="rounded-lg p-2 hover:bg-white/10" aria-label="Open menu">
           <Menu className="h-5 w-5" />
@@ -79,7 +79,7 @@ export function AdminShell({ adminEmail, children }: { adminEmail: string; child
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500">
               <ShieldCheck className="h-4 w-4" />
             </span>
-            DOMNI Admin
+            DOMNINE Admin
           </span>
           <button onClick={() => setOpen(false)} className="rounded-lg p-1.5 hover:bg-white/10 lg:hidden" aria-label="Close menu">
             <X className="h-5 w-5" />

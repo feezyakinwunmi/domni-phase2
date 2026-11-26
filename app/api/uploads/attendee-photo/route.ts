@@ -61,14 +61,14 @@ export async function POST(req: Request) {
       ({ error } = await upload());
     }
     if (error) {
-      console.error("[domni] attendee photo upload failed", error);
+      console.error("[domnine] attendee photo upload failed", error);
       return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 500 });
     }
 
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
     return NextResponse.json({ url: data.publicUrl });
   } catch (err) {
-    console.error("[domni] attendee photo upload error", err);
+    console.error("[domnine] attendee photo upload error", err);
     return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 500 });
   }
 }

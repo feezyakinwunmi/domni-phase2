@@ -56,7 +56,7 @@ export function Footer() {
           ))}
         </div>
 
-        <p className="py-8 text-xs">© {new Date().getFullYear()} DOMNI</p>
+        <p className="py-8 text-xs">© {new Date().getFullYear()} DOMNINE</p>
       </div>
     </footer>
   );

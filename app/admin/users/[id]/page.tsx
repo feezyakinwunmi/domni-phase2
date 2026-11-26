@@ -109,7 +109,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                   <span className="mt-0.5 block font-mono text-xs text-slate-400">{profile.paystackSubaccountCode}</span>
                 </p>
               ) : (
-                <p className="text-slate-400">Not set up — paid sales would settle to DOMNI.</p>
+                <p className="text-slate-400">Not set up — paid sales would settle to DOMNINE.</p>
               )}
             </div>
 

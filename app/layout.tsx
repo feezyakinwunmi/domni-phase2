@@ -26,8 +26,13 @@ const serif = Playfair_Display({
   preload: false,
 });
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://domnine.com").replace(/\/$/, "");
+
 export const metadata: Metadata = {
-  title: "DOMNI — Tickets, registration and voting for events",
+  metadataBase: new URL(SITE_URL),
+  applicationName: "DOMNINE",
+  openGraph: { siteName: "DOMNINE", type: "website", url: "/" },
+  title: "DOMNINE — Tickets, registration and voting for events",
   icons: { icon: "/favicon.ico" },
   description:
     "Sell tickets, take registrations, run paid voting and sell sponsorship for concerts, conferences, weddings, award shows and community events. Your share is paid straight to your bank account.",

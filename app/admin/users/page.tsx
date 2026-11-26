@@ -35,7 +35,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader title="Users" description="Every account on DOMNI — organizers, attendees and admins." />
+      <PageHeader title="Users" description="Every account on DOMNINE — organizers, attendees and admins." />
       <Card>
         <FilterBar
           q={sp.q}

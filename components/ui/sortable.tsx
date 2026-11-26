@@ -4,7 +4,7 @@ import { useState, type DragEvent, type KeyboardEvent } from "react";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const PRESET_MIME = "application/x-domni-preset";
+export const PRESET_MIME = "application/x-domnine-preset";
 
 /**
  * Drag-and-drop reordering for a list of `{ id }` items using native HTML5 DnD.

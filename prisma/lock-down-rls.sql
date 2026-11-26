@@ -6,7 +6,7 @@
 -- bank account numbers) readable by anyone, and several newer tables
 -- (registration answers, partner applications, comments…) had no RLS at all.
 --
--- DOMNI never reads tables through that API: all data goes through the server
+-- DOMNINE never reads tables through that API: all data goes through the server
 -- (Prisma, as the database owner, which bypasses RLS) after checking who is
 -- logged in and what they own. So the right setting is: no direct table access
 -- for anon or logged-in browser users, on every table. Storage buckets and the

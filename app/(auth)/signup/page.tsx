@@ -71,7 +71,7 @@ export default function SignupPage() {
 
       <form action={formAction} className="mt-8 space-y-5">
         <fieldset>
-          <legend className="sr-only">How will you use DOMNI?</legend>
+          <legend className="sr-only">How will you use DOMNINE?</legend>
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
             {ROLES.map((r) => (
               <label

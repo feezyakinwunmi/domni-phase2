@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RefreshCw, WifiOff } from "lucide-react";
 
-const AUTO_RETRY_KEY = "domni:auto-retry";
+const AUTO_RETRY_KEY = "domnine:auto-retry";
 const AUTO_RETRY_DELAY_MS = 2500;
 
 /**

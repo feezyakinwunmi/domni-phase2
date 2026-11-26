@@ -33,10 +33,10 @@ function Bar() {
       setActive(true);
     }
     document.addEventListener("click", onClick, true);
-    window.addEventListener("domni:navstart", onStart);
+    window.addEventListener("domnine:navstart", onStart);
     return () => {
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener("domni:navstart", onStart);
+      window.removeEventListener("domnine:navstart", onStart);
     };
   }, []);
 
@@ -69,5 +69,5 @@ export function NavProgress() {
 
 /** Call before router.push() so programmatic navigation shows the bar too. */
 export function startNavProgress() {
-  if (typeof window !== "undefined") window.dispatchEvent(new Event("domni:navstart"));
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("domnine:navstart"));
 }

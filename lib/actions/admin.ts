@@ -14,7 +14,7 @@ async function guard(targetId?: string) {
 }
 
 function log(adminEmail: string, action: string, detail: Record<string, unknown>) {
-  console.info("[domni:admin]", adminEmail, action, JSON.stringify(detail));
+  console.info("[domnine:admin]", adminEmail, action, JSON.stringify(detail));
 }
 
 export async function adminSetRole(userId: string, role: "ATTENDEE" | "ORGANIZER" | "ADMIN"): Promise<ActionResult> {
@@ -111,8 +111,8 @@ export async function adminSetFeatured(eventId: string, featured: boolean): Prom
 }
 
 /**
- * Records that DOMNI paid an organizer by bank transfer for sales that settled
- * to DOMNI's own balance (before they connected a payout account). The amount
+ * Records that DOMNINE paid an organizer by bank transfer for sales that settled
+ * to DOMNINE's own balance (before they connected a payout account). The amount
  * is recomputed server-side — never taken from the client.
  */
 export async function adminRecordPayout(organizerId: string): Promise<ActionResult> {

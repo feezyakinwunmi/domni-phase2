@@ -1,7 +1,7 @@
 import { ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// A believable organizer view: what a DOMNI event looks like the week before doors open.
+// A believable organizer view: what a DOMNINE event looks like the week before doors open.
 const TYPES = [
   { name: "Regular", sold: 412, total: 500, price: "₦10,000" },
   { name: "VIP", sold: 86, total: 120, price: "₦35,000" },

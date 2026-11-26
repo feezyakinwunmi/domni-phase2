@@ -62,7 +62,7 @@ async function main() {
       description:
         "A full day of talks, product demos and networking with founders, students and builders from across Nigeria.\n\nExplore the exhibition floor, catch keynotes on AI and fintech, and connect with the companies hiring right now.",
       venue: "Landmark Event Centre, Victoria Island",
-      schoolName: "DOMNI Events",
+      schoolName: "DOMNINE Events",
       status: "PUBLISHED",
       featured: true,
       startsAt,
