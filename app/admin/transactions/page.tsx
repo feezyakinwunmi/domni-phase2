@@ -64,7 +64,7 @@ export default async function AdminTransactionsPage({ searchParams }: { searchPa
             { name: "flag", value: sp.flag, options: [{ value: "", label: "No flag filter" }, { value: "refund", label: "Needs refund" }] },
           ]}
         />
-        <Table head={["Reference", "Type", "Buyer", "Amount", "DOMNINE fee", "Settled to", "Status", "When", ""]} empty="No transactions match these filters.">
+        <Table head={["Reference", "Type", "Buyer", "Amount", "DOMN9 fee", "Settled to", "Status", "When", ""]} empty="No transactions match these filters.">
           {rows.map((t) => {
             const m = (t.metadata ?? {}) as Meta;
             const buyer = t.user?.email ?? m.email ?? m.voterEmail ?? "—";
@@ -82,7 +82,7 @@ export default async function AdminTransactionsPage({ searchParams }: { searchPa
                   ) : m.payoutMode === "subaccount" ? (
                     <Badge tone="green">Organizer</Badge>
                   ) : (
-                    <Badge tone="amber">DOMNINE (manual)</Badge>
+                    <Badge tone="amber">DOMN9 (manual)</Badge>
                   )}
                 </Td>
                 <Td>

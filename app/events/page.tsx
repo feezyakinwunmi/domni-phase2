@@ -11,7 +11,7 @@ import { Footer } from "@/components/landing/Footer";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Events — DOMNINE",
+  title: "Events — DOMN9",
   description: "Find concerts, conferences, parties, award shows and community events, and get your tickets in seconds.",
 };
 

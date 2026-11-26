@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: VotePageProps): Promise<Metad
   const { id } = await params;
   if (!isUuid(id)) return {};
   const campaign = await getCampaign(id).catch(() => null);
-  return campaign ? { title: `${campaign.title} — Vote on DOMNINE`, description: campaign.description?.slice(0, 160) } : {};
+  return campaign ? { title: `${campaign.title} — Vote on DOMN9`, description: campaign.description?.slice(0, 160) } : {};
 }
 
 export default async function VotePage({ params }: VotePageProps) {

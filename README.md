@@ -1,4 +1,4 @@
-# DOMNINE
+# DOMN9
 
 Event infrastructure for campuses — ticketing, QR check-in, voting &
 nominations, and organizer dashboards.
@@ -68,7 +68,7 @@ cp .env.example .env
 
    **Payouts:** organizers connect a bank account in Settings → Payout account.
    That creates a Paystack subaccount, and every ticket/vote payment is split
-   at checkout — the organizer's share settles to their bank, DOMNINE's fee to
+   at checkout — the organizer's share settles to their bank, DOMN9's fee to
    yours. Set the webhook URL in Paystack to `https://<your-domain>/api/paystack/webhook`.
 4. Run the RLS + storage policies in the Supabase SQL editor: paste in
    `prisma/rls-policies.sql` (this also creates the public `event-covers`

@@ -111,8 +111,8 @@ export async function adminSetFeatured(eventId: string, featured: boolean): Prom
 }
 
 /**
- * Records that DOMNINE paid an organizer by bank transfer for sales that settled
- * to DOMNINE's own balance (before they connected a payout account). The amount
+ * Records that DOMN9 paid an organizer by bank transfer for sales that settled
+ * to DOMN9's own balance (before they connected a payout account). The amount
  * is recomputed server-side — never taken from the client.
  */
 export async function adminRecordPayout(organizerId: string): Promise<ActionResult> {

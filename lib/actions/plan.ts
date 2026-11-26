@@ -90,7 +90,7 @@ export async function verifyProUpgrade(reference: string) {
     return { success: false as const, error: "Payment amount mismatch." };
   }
 
-  // Pro fees must settle to DOMNINE itself, never a subaccount.
+  // Pro fees must settle to DOMN9 itself, never a subaccount.
   if (!splitMatches(undefined, data.data)) {
     await prisma.transaction.updateMany({ where: { id: transaction.id, status: "PENDING" }, data: { status: "FAILED" } });
     return { success: false as const, error: "Payment routing mismatch. Please contact support." };

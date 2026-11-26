@@ -56,7 +56,10 @@ export function Footer() {
           ))}
         </div>
 
-        <p className="py-8 text-xs">© {new Date().getFullYear()} DOMNINE</p>
+        <div className="flex flex-col gap-2 py-8 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} DOMN9</p>
+          <a href="https://domnine.com" className="transition-colors hover:text-white">domnine.com</a>
+        </div>
       </div>
     </footer>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "Log in — DOMNINE" };
+export const metadata: Metadata = { title: "Log in — DOMN9" };
 
 const NOTICES: Record<string, { tone: "error" | "success"; text: string }> = {
   link_expired: { tone: "error", text: "That link has expired or was already used. Log in, or request a new link." },

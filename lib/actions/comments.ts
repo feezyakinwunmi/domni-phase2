@@ -115,7 +115,7 @@ export async function createEventComment(input: {
     const name = (viewer.name ?? String(input.name ?? "")).trim().slice(0, MAX_NAME);
     if (!name) return { ok: false, error: "Add your name so people know who's asking." };
     // Guests can't pose as the organizer.
-    if (!viewer.isOrganizer && /\b(organi[sz]er|admin|domni|domnine)\b/i.test(name)) {
+    if (!viewer.isOrganizer && /\b(organi[sz]er|admin|domni|domnine|domn9)\b/i.test(name)) {
       return { ok: false, error: "Please use your own name." };
     }
 

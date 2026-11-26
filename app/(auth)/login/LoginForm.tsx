@@ -93,7 +93,7 @@ export function LoginForm({
       </form>
 
       <p className="mt-8 text-center text-sm text-slate-500">
-        New to DOMNINE?{" "}
+        New to DOMN9?{" "}
         <Link href="/signup" className="font-medium text-violet-600 hover:text-violet-700">
           Create an account
         </Link>

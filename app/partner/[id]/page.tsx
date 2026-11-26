@@ -9,7 +9,7 @@ import { CATEGORY_META, hasUnits, STATUS_LABELS, unitNoun, type ApplicationStatu
 import { PartnerPayButton } from "@/components/partners/PartnerPayButton";
 import { Navbar } from "@/components/landing/Navbar";
 
-export const metadata: Metadata = { title: "Your booking — DOMNINE", robots: { index: false } };
+export const metadata: Metadata = { title: "Your booking — DOMN9", robots: { index: false } };
 
 const STEPS = ["Submitted", "Approved", "Paid"] as const;
 

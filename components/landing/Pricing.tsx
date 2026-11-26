@@ -31,7 +31,7 @@ const plans = [
       "Unlimited events and voting campaigns",
       "All ticket designs",
       "Your logo, colours and backgrounds on tickets",
-      "No DOMNINE branding",
+      "No DOMN9 branding",
       "Downloadable reports",
       "Custom registration forms",
       "Priority support",
@@ -89,7 +89,7 @@ export function Pricing() {
         <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-[15px] leading-7 text-slate-600">
           <p className="font-medium text-ink-800">Fees on paid sales</p>
           <p className="mt-1">
-            In your first calendar month DOMNINE takes no platform fee, only Paystack&apos;s processing charge. After that it&apos;s
+            In your first calendar month DOMN9 takes no platform fee, only Paystack&apos;s processing charge. After that it&apos;s
             3% per paid order, with a ₦50 minimum. Free tickets and free votes cost nothing.
           </p>
         </div>

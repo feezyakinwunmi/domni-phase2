@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/** The D from the DOMNINE mark: a solid letter with a ticket notch cut into its spine. */
+/** The D from the DOMN9 mark: a solid letter with a ticket notch cut into its spine. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 28" className={cn("h-6 w-auto", className)} aria-hidden>
@@ -26,7 +26,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      aria-label="DOMNINE home"
+      aria-label="DOMN9 home"
       className={cn(
         "inline-flex items-center gap-2 rounded-md",
         tone === "dark" ? "text-ink-800" : "text-white",
@@ -34,7 +34,9 @@ export function Logo({
       )}
     >
       <LogoMark className={tone === "dark" ? "text-violet-500" : "text-violet-300"} />
-      <span className="font-display text-[17px] font-semibold tracking-[0.02em]">DOMNINE</span>
+      <span className="font-display text-[17px] font-semibold tracking-[0.02em]">
+        DOMN<span className={tone === "dark" ? "text-violet-500" : "text-violet-300"}>9</span>
+      </span>
     </Link>
   );
 }

@@ -47,7 +47,7 @@ export async function resolveAccount(accountNumber: string, bankCode: string) {
 
 /**
  * Creates (or updates) the organizer's Paystack subaccount. percentage_charge
- * is 0 because DOMNINE's fee is passed per transaction as a flat
+ * is 0 because DOMN9's fee is passed per transaction as a flat
  * `transaction_charge` — so promos and fee changes never need a subaccount edit.
  */
 export async function upsertSubaccount(opts: {
@@ -91,8 +91,8 @@ export function splitMatches(expected: SplitParams | undefined, verified: any): 
 
 /**
  * Split for a sale: the organizer's subaccount receives the payment minus
- * DOMNINE's fee, and bears Paystack's processing fee (matching
- * calculateSaleFees). No subaccount → the full amount lands in DOMNINE's
+ * DOMN9's fee, and bears Paystack's processing fee (matching
+ * calculateSaleFees). No subaccount → the full amount lands in DOMN9's
  * balance and must be paid out manually (flagged in the admin panel).
  */
 export function splitFor(subaccountCode: string | null | undefined, fees: SaleFees): SplitParams {

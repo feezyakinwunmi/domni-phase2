@@ -13,7 +13,7 @@ const PRO_PERKS = [
   "Unlimited voting & nominations",
   "Unlimited premium ticket designs",
   "Customize tickets with your logo and branding",
-  "Remove DOMNINE branding",
+  "Remove DOMN9 branding",
   "Advanced analytics & downloadable reports",
   "Priority customer support",
   "Early access to new features",
@@ -80,7 +80,7 @@ export default async function OrganizerSettingsPage() {
         id="payouts"
         icon={<Landmark className="h-5 w-5" />}
         title="Payout account"
-        description="Ticket and vote payments are split at checkout: your share settles straight to this account on Paystack's next-business-day schedule, and DOMNINE's fee is deducted automatically. Required before publishing paid events or voting."
+        description="Ticket and vote payments are split at checkout: your share settles straight to this account on Paystack's next-business-day schedule, and DOMN9's fee is deducted automatically. Required before publishing paid events or voting."
       >
         <PayoutSettings
           current={{
@@ -99,7 +99,7 @@ export default async function OrganizerSettingsPage() {
               <Crown className="h-5 w-5" />
             </div>
             <div>
-              <p className="font-semibold text-ink-800">DOMNINE Pro</p>
+              <p className="font-semibold text-ink-800">DOMN9 Pro</p>
               <p className="mt-0.5 text-sm text-slate-500">
                 {profile?.planActivatedAt ? `Active since ${formatDate(profile.planActivatedAt)}. ` : ""}
                 You have access to every premium feature.

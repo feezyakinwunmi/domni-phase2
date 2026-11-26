@@ -30,9 +30,9 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://domnine.com").rep
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "DOMNINE",
-  openGraph: { siteName: "DOMNINE", type: "website", url: "/" },
-  title: "DOMNINE — Tickets, registration and voting for events",
+  applicationName: "DOMN9",
+  openGraph: { siteName: "DOMN9", type: "website", url: "/" },
+  title: "DOMN9 — Tickets, registration and voting for events",
   icons: { icon: "/favicon.ico" },
   description:
     "Sell tickets, take registrations, run paid voting and sell sponsorship for concerts, conferences, weddings, award shows and community events. Your share is paid straight to your bank account.",

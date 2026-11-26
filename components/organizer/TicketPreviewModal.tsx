@@ -11,7 +11,7 @@ export type TicketSample = Omit<TicketRenderData, "attendeeName" | "qr" | "ticke
 export function useSampleQr() {
   const [qr, setQr] = useState("");
   useEffect(() => {
-    QRCode.toDataURL("DOMNINE-PREVIEW", { margin: 1, width: 256 }).then(setQr).catch(() => setQr(""));
+    QRCode.toDataURL("DOMN9-PREVIEW", { margin: 1, width: 256 }).then(setQr).catch(() => setQr(""));
   }, []);
   return qr;
 }
