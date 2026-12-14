@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { MoveButtons } from "@/components/ui/sortable";
-import { TicketTypeEditor, type TicketTypeDraft } from "./TicketTypeEditor";
+import { confirmRemoveSold, TicketTypeEditor, type TicketTypeDraft } from "./TicketTypeEditor";
 import type { TicketTemplate } from "@/components/events/TicketTemplatePicker";
 import type { RegistrationFieldDraft } from "./RegistrationFormBuilder";
 import type { EventDetails } from "@/lib/event-details";
@@ -131,8 +131,12 @@ export function SectionEditor({
             onMove={moveTicketType}
             onDuplicate={() => duplicateTicketType(ttIndex)}
             onChange={(patch) => updateTicketType(tt.id, patch)}
-            onRemove={() => onChange({ ticketTypes: ticketTypes.filter((t) => t.id !== tt.id) })}
-            removable={ticketTypes.length > 1 && tt.quantitySold === 0}
+            onRemove={() => {
+              if (confirmRemoveSold(tt.title || "this ticket", tt.quantitySold)) {
+                onChange({ ticketTypes: ticketTypes.filter((t) => t.id !== tt.id) });
+              }
+            }}
+            removable={ticketTypes.length > 1}
             {...shared}
           />
         ))}

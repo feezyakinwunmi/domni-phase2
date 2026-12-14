@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { SectionEditor, emptyTicketType, type SectionDraft } from "./SectionEditor";
+import { confirmRemoveSold } from "./TicketTypeEditor";
 import { RegistrationFormBuilder, type RegistrationFieldDraft } from "./RegistrationFormBuilder";
 import { EventDetailsEditor } from "./EventDetailsEditor";
 import { PartnerPackagesEditor, type PartnerPackageDraft } from "./PartnerPackagesEditor";
@@ -331,7 +332,15 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
       }
 
       const payload = buildPayload(cover);
-      const result = isEdit ? await updateEvent(initialData.id, payload) : await createEvent(payload, renderedUserId);
+      // Sold ticket types no longer in the form were confirmed when removed.
+      const keptIds = new Set(sections.flatMap((sec) => sec.ticketTypes.map((t) => t.id)));
+      const soldRemovals = (initialData?.sections ?? [])
+        .flatMap((sec) => sec.ticketTypes)
+        .filter((t) => t.quantitySold > 0 && !keptIds.has(t.id))
+        .map((t) => t.id);
+      const result = isEdit
+        ? await updateEvent(initialData.id, payload, soldRemovals)
+        : await createEvent(payload, renderedUserId);
 
       if (!result.ok) {
         setSubmitting(false);
@@ -560,8 +569,13 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
             plan={plan}
             registrationFields={registrationFields}
             onChange={(patch) => updateSection(section.id, patch)}
-            onRemove={() => setSections((s) => s.filter((x) => x.id !== section.id))}
-            removable={sections.length > 1 && section.ticketTypes.every((t) => t.quantitySold === 0)}
+            onRemove={() => {
+              const sold = section.ticketTypes.reduce((n, t) => n + t.quantitySold, 0);
+              if (confirmRemoveSold(section.title || "this section", sold)) {
+                setSections((s) => s.filter((x) => x.id !== section.id));
+              }
+            }}
+            removable={sections.length > 1}
           />
         ))}
       </div>

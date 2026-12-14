@@ -176,7 +176,12 @@ export async function createEvent(payload: unknown, expectedUserId?: string | nu
   }
 }
 
-export async function updateEvent(eventId: string, payload: unknown): Promise<ActionResult<{ eventId: string }>> {
+export async function updateEvent(
+  eventId: string,
+  payload: unknown,
+  /** Ticket types with sales the organizer confirmed removing; their issued tickets are deleted. */
+  confirmedSoldRemovals: string[] = []
+): Promise<ActionResult<{ eventId: string }>> {
   try {
     const auth = await requireEventOwner(eventId);
     if (!auth.ok) return auth;
@@ -209,13 +214,14 @@ export async function updateEvent(eventId: string, payload: unknown): Promise<Ac
 
     const incomingTicketTypeIds = new Set(sections.flatMap((s) => s.ticketTypes.map((tt) => tt.id)).filter(Boolean));
 
-    // Ticket types with sales can't be deleted (tickets reference them) or
-    // shrunk below what's already sold.
+    // Removing a ticket type with sales deletes its issued tickets, so the
+    // organizer must have confirmed it in the form. Quantity can't shrink below sales.
+    const confirmed = new Set(Array.isArray(confirmedSoldRemovals) ? confirmedSoldRemovals : []);
     for (const tt of existingTicketTypes.values()) {
-      if (tt.quantitySold > 0 && !incomingTicketTypeIds.has(tt.id)) {
+      if (tt.quantitySold > 0 && !incomingTicketTypeIds.has(tt.id) && !confirmed.has(tt.id)) {
         return {
           ok: false,
-          error: `"${tt.title}" already has ${tt.quantitySold} ticket(s) sold and can't be removed. Set its quantity to ${tt.quantitySold} to stop sales instead.`,
+          error: `"${tt.title}" already has ${tt.quantitySold} ticket(s) issued. Remove it again and confirm to delete those tickets too.`,
         };
       }
     }
@@ -260,9 +266,11 @@ export async function updateEvent(eventId: string, payload: unknown): Promise<Ac
         }
       }
 
-      // --- ticket types removed from the form (all unsold — checked above)
+      // --- ticket types removed from the form (sold ones were confirmed above).
+      // Their issued tickets go too; attendee answers cascade with them.
       const removedTicketTypeIds = [...existingTicketTypes.keys()].filter((id) => !incomingTicketTypeIds.has(id));
       if (removedTicketTypeIds.length) {
+        await tx.ticket.deleteMany({ where: { ticketTypeId: { in: removedTicketTypeIds } } });
         await tx.ticketType.deleteMany({ where: { id: { in: removedTicketTypeIds } } });
       }
 

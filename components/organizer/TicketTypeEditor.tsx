@@ -120,7 +120,7 @@ export function TicketTypeEditor({
 
       {ticketType.quantitySold > 0 && (
         <p className="mt-2 text-xs text-amber-600">
-          {ticketType.quantitySold} sold — this ticket can't be removed and its quantity can't go below that.
+          {ticketType.quantitySold} sold. Quantity can&apos;t go below that; removing this ticket deletes the tickets already issued.
         </p>
       )}
 
@@ -230,5 +230,15 @@ export function TicketTypeEditor({
         />
       )}
     </div>
+  );
+}
+
+/** Asks before removing tickets that people already hold. */
+export function confirmRemoveSold(name: string, sold: number) {
+  if (sold <= 0) return true;
+  return window.confirm(
+    `Remove "${name}"?\n\n${sold} ticket${sold === 1 ? " has" : "s have"} already been issued for it. ` +
+      `${sold === 1 ? "It" : "They"} will be deleted when you save and won't work at the door. ` +
+      `Payments are not refunded automatically.`
   );
 }
