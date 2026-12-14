@@ -30,6 +30,15 @@ export const eventDetailsSchema = z.object({
   partnerTabLabel: z.string().trim().max(40).default("Partner with us"),
   /** Show "N tickets left" to buyers. Off by default; "Sold out" always shows. */
   showRemaining: z.boolean().default(false),
+  /**
+   * Each email can register for this event only once, across ALL ticket
+   * types. On by default, because a repeat registration is almost always a
+   * mistake (or someone grabbing extra free tickets). One order can still
+   * hold several tickets; this only stops a SECOND order from the same email.
+   * Organizers can switch it off, e.g. for events where people buy again.
+   * Enforced in lib/actions/tickets.ts by the event_registrations table.
+   */
+  oneRegistrationPerEmail: z.boolean().default(true),
   /** Who pays DOMN9's and Paystack's fees on ticket sales. */
   feesPaidBy: z.enum(["organizer", "buyer"]).default("organizer"),
   /** Animated backdrop behind the flyer at the top of the event page. */
@@ -49,6 +58,7 @@ export const DEFAULT_EVENT_DETAILS: EventDetails = {
   emailLabel: "Email",
   partnerTabLabel: "Partner with us",
   showRemaining: false,
+  oneRegistrationPerEmail: true,
   feesPaidBy: "organizer",
   heroEffect: "float",
   heroTagline: "",

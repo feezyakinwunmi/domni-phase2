@@ -3,11 +3,13 @@
 import { randomUUID } from "crypto";
 import { customAlphabet, nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateSaleFees, type SaleFees } from "@/lib/billing/fees";
 import { liveSubaccount, splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
 import { isUuid, toUserMessage } from "@/lib/errors";
+import { isAlreadyRegistered, shouldEnforceOneRegistration } from "@/lib/registrations";
 import {
   normalizeOptions,
   parseEventDetails,
@@ -53,6 +55,15 @@ export type PurchaseResult =
 export type VerifyResult = { success: true; redirect: string } | { success: false; error: string };
 
 class SoldOutError extends Error {}
+
+/**
+ * Thrown inside issueTickets() when the UNIQUE ("eventId", "email") index on
+ * event_registrations rejects a second registration for the same event.
+ * The whole transaction rolls back with it: no seats taken, no tickets written.
+ */
+class AlreadyRegisteredError extends Error {}
+
+const ALREADY_REGISTERED = "This email is already registered for this event.";
 
 function loadTicketType(ticketTypeId: string) {
   return prisma.ticketType.findUnique({
@@ -136,6 +147,11 @@ async function issueTickets(opts: {
   photoUrl?: string | null;
   /** Never looked up from the typed email: anyone can type anyone's email. */
   ownerId?: string | null;
+  /**
+   * Set (to the event's id) when "One registration per email" is enforced for
+   * this event. Leave undefined to skip the check.
+   */
+  oneRegistrationEventId?: string;
 }) {
 
   const tickets = Array.from({ length: opts.quantity }, () => ({
@@ -158,6 +174,32 @@ async function issueTickets(opts: {
   );
 
   await prisma.$transaction(async (tx) => {
+    // ----------------------------------------------------------------
+    // STEP 1: claim this email for this event (only when enforced).
+    //
+    // If this email already registered (even in a request running at the
+    // same moment), Postgres refuses the row because of the UNIQUE
+    // ("eventId", "email") index and Prisma throws P2002. We turn that into
+    // AlreadyRegisteredError, and throwing rolls back the whole transaction.
+    // ----------------------------------------------------------------
+    if (opts.oneRegistrationEventId) {
+      try {
+        await tx.eventRegistration.create({
+          data: {
+            eventId: opts.oneRegistrationEventId,
+            email: opts.email.trim().toLowerCase(),
+            transactionId: opts.transactionId,
+          },
+        });
+      } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+          throw new AlreadyRegisteredError();
+        }
+        throw err;
+      }
+    }
+
+    // STEP 2: reserve seats (oversell guard).
     const reserved = await tx.$executeRaw`
       UPDATE "ticket_types"
       SET "quantitySold" = "quantitySold" + ${opts.quantity}, "updatedAt" = NOW()
@@ -215,6 +257,10 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
 
     const fieldIds = fields.map((f) => f.id);
 
+    // One registration per email, across every ticket type of this event.
+    const enforceOneRegistration = await shouldEnforceOneRegistration(event.details);
+    const oneRegistrationEventId = enforceOneRegistration ? event.id : undefined;
+
     // FREE — issue immediately. A zero-amount transaction groups the order so
     // the success page can show every ticket, not just the first.
     // Tickets belong to an account only when that account is signed in and
@@ -237,6 +283,13 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
         select: { reference: true },
       });
       if (recentOrder) return { status: "issued", redirect: `/tickets/success?order=${encodeURIComponent(recentOrder.reference)}` };
+
+      // Early, friendly refusal. Checked AFTER the double-submit guard above,
+      // so a double-click still lands on the first order's tickets instead of
+      // an "already registered" message.
+      if (enforceOneRegistration && (await isAlreadyRegistered(event.id, email))) {
+        return { status: "error", error: ALREADY_REGISTERED, fieldErrors: { email: "Already registered for this event." } };
+      }
 
       const reference = `FREE-${randomUUID()}`;
       const transaction = await prisma.transaction.create({
@@ -261,15 +314,24 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
           transactionId: transaction.id,
           photoUrl: photoFromAnswers(fields, answers),
           ownerId: buyerId,
+          oneRegistrationEventId,
         });
       } catch (err) {
         await prisma.transaction.update({ where: { id: transaction.id }, data: { status: "FAILED" } }).catch(() => {});
         if (err instanceof SoldOutError) return { status: "error", error: "Sorry — those tickets just sold out." };
+        // Lost a race with another registration for the same email.
+        if (err instanceof AlreadyRegisteredError) return { status: "error", error: ALREADY_REGISTERED };
         throw err;
       }
 
       revalidatePath(`/events/${event.slug}`);
       return { status: "issued", redirect: `/tickets/success?order=${encodeURIComponent(reference)}` };
+    }
+
+    // PAID — refuse BEFORE the payment window opens, so nobody pays for a
+    // registration we'd then turn down.
+    if (enforceOneRegistration && (await isAlreadyRegistered(event.id, email))) {
+      return { status: "error", error: ALREADY_REGISTERED, fieldErrors: { email: "Already registered for this event." } };
     }
 
     // PAID — record a pending transaction; tickets are only issued after
@@ -380,6 +442,10 @@ export async function verifyTicketPurchase(reference: string): Promise<VerifyRes
       }
     }
 
+    // Re-checked here, at the moment tickets are issued: someone can open two
+    // checkouts before paying either, and both pass the early check above.
+    const enforceOneRegistration = await shouldEnforceOneRegistration(ticketType.section.event.details);
+
     try {
       await issueTickets({
         ticketTypeId: ticketType.id,
@@ -391,8 +457,18 @@ export async function verifyTicketPurchase(reference: string): Promise<VerifyRes
         transactionId: transaction.id,
         photoUrl: photoFromAnswers(fields, answers),
         ownerId: metadata.buyerId ?? null,
+        oneRegistrationEventId: enforceOneRegistration ? ticketType.section.event.id : undefined,
       });
     } catch (err) {
+      // They've already paid, so this is handled like a sell-out: keep the
+      // transaction SUCCESSFUL (money was taken) and flag it for a refund.
+      if (err instanceof AlreadyRegisteredError) {
+        await flagRefund(transaction.id, metadata);
+        return {
+          success: false,
+          error: "Payment received, but this email already has a ticket for this event. The organizer has been flagged to refund you.",
+        };
+      }
       if (err instanceof SoldOutError) {
         await flagRefund(transaction.id, metadata);
         return { success: false, error: "Payment succeeded but tickets sold out while it was processing. The organizer has been flagged to refund you." };

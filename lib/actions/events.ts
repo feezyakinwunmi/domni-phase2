@@ -6,6 +6,7 @@ import { createEventSchema, type CreateEventInput } from "@/lib/validations/even
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, requireEventOwner } from "@/lib/auth";
 import { formatZodIssue, toUserMessage, type ActionResult } from "@/lib/errors";
+import { releaseOrphanedRegistrations } from "@/lib/registrations";
 
 // Generous limits: the Supabase pooler adds a round trip per statement and an
 // event with many sections/fields can take a few seconds to write.
@@ -310,6 +311,10 @@ export async function updateEvent(
         }
       }
     }, TX_OPTIONS);
+
+    // Removing ticket types (or sections) deletes their tickets. Free those
+    // emails in event_registrations so the people can register again.
+    await releaseOrphanedRegistrations(eventId);
 
     revalidatePath(`/organizer/events/${eventId}`);
     revalidatePath("/dashboard");

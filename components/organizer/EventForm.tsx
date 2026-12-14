@@ -554,6 +554,28 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
           </span>
         </label>
 
+        {/* One registration per email: stops the same email registering
+            twice for this event, across every ticket type. On by default. */}
+        <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-slate-300">
+          <span>
+            <span className="block text-sm font-medium text-ink-800">One registration per email</span>
+            <span className="mt-0.5 block text-[13px] text-slate-500">
+              Each email can register for this event only once, across all ticket types. One order can still hold
+              several tickets.
+            </span>
+          </span>
+          <span className="relative mt-0.5 inline-flex shrink-0">
+            <input
+              type="checkbox"
+              className="peer sr-only"
+              checked={details.oneRegistrationPerEmail}
+              onChange={(e) => setDetails((d) => ({ ...d, oneRegistrationPerEmail: e.target.checked }))}
+            />
+            <span className="h-6 w-10 rounded-full bg-slate-200 transition-colors peer-checked:bg-violet-500 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2" />
+            <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4" />
+          </span>
+        </label>
+
         {sections.map((section, index) => (
           <SectionEditor
             key={section.id}
