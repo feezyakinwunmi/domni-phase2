@@ -25,7 +25,7 @@ export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, t
   const titleWords = title.split(/\s+/).filter(Boolean).length;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#0d0c15] text-white">
+    <section className="relative isolate flex h-[100svh] min-h-[560px] flex-col overflow-hidden bg-[#0d0c15] text-white">
       {coverImage && (
         // The flyer's own colours, blurred, as the stage light.
         <img
@@ -39,7 +39,7 @@ export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, t
       <Backdrop effect={effect} accent={ACCENT} />
       <OutlineMarquee text={title} still={effect === "still"} className="bottom-4" />
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-20 sm:px-6 md:pt-24 lg:pb-24">
+      <div className="relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 pb-[92px] pt-16 sm:px-6 md:pt-20 lg:pb-10">
         <Link
           href="/events"
           className="-ml-2 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm text-white/60 transition-colors hover:text-white"
@@ -48,19 +48,19 @@ export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, t
           All events
         </Link>
 
-        <div className="mt-4 grid items-center gap-12 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-16">
+        <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] items-center gap-5 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:grid-rows-1 lg:gap-16">
           <div className="min-w-0">
             {eyebrow && <p className="text-sm text-white/60">{eyebrow}</p>}
             <h1 className="mt-3 font-display text-[clamp(2.4rem,7vw,4.75rem)] font-semibold leading-[0.98] tracking-tight">
               <FloatingWords text={title} accent={ACCENT} />
             </h1>
             {tagline && (
-              <p className="mt-5 max-w-xl text-lg leading-snug text-white/80 md:text-xl">
+              <p className="mt-3 max-w-xl text-lg leading-snug text-white/80 md:text-xl lg:mt-5">
                 <FloatingWords text={tagline} delay={0.3 + titleWords * 0.12} />
               </p>
             )}
 
-            <dl className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
+            <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] lg:mt-8 lg:gap-y-3">
               {[
                 { icon: CalendarDays, label: "Date", value: date },
                 { icon: Clock3, label: "Time", value: time },
@@ -74,7 +74,7 @@ export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, t
               ))}
             </dl>
 
-            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-9">
               <a
                 href="#tickets"
                 data-press
@@ -113,14 +113,14 @@ export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, t
                     src={coverImage}
                     alt={`${title} flyer`}
                     fetchPriority="high"
-                    className="relative block h-auto max-h-[480px] w-auto max-w-[76vw] rounded-2xl sm:max-w-full shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)] ring-1 ring-white/15 transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:-rotate-1 lg:max-h-[600px]"
+                    className="relative block h-auto max-h-[calc(100svh-470px)] min-h-[180px] w-auto max-w-[76vw] rounded-2xl object-contain sm:max-w-full lg:min-h-0 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)] ring-1 ring-white/15 transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:-rotate-1 lg:max-h-[calc(100svh-190px)]"
                   />
                 </>
               ) : (
                 <>
                   <div aria-hidden className="absolute inset-0 rounded-2xl bg-white/5 ring-1 ring-white/10 [transform:translate(-6%,3%)_rotate(-7deg)]" />
                   <div aria-hidden className="absolute inset-0 rounded-2xl ring-1 ring-white/10 [transform:translate(5%,2%)_rotate(6deg)]" style={{ background: `color-mix(in srgb, ${ACCENT} 25%, #16141f)` }} />
-                  <div className="relative flex aspect-[4/5] w-[min(78vw,380px)] flex-col justify-end rounded-2xl bg-[#1b1830] p-7 ring-1 ring-white/15">
+                  <div className="relative flex aspect-[4/5] h-[min(calc(100svh-470px),460px)] min-h-[180px] lg:h-[min(calc(100svh-190px),520px)] flex-col justify-end rounded-2xl bg-[#1b1830] p-7 ring-1 ring-white/15">
                     <p className="font-display text-3xl font-semibold leading-tight">{title}</p>
                     <p className="mt-3 text-sm text-white/60">{date}</p>
                   </div>
