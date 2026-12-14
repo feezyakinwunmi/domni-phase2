@@ -21,6 +21,7 @@ function getEvent(slug: string) {
     where: { slug, status: "PUBLISHED" },
     include: {
       registrationFields: { orderBy: { sortOrder: "asc" } },
+      organizer: { select: { createdAt: true } },
       _count: { select: { event_comments: true } },
       partnerPackages: { orderBy: { sortOrder: "asc" } },
       partnerApplications: {
@@ -135,9 +136,14 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
                       <h4 className="text-base font-medium text-ink-800">{ticket.title}</h4>
                       {ticket.description && <p className="mt-1 text-sm text-slate-500">{ticket.description}</p>}
                     </div>
-                    <p className="shrink-0 text-base font-medium tabular-nums text-ink-800">
-                      {ticket.priceKobo === 0 ? "Free" : formatNaira(ticket.priceKobo)}
-                    </p>
+                    <div className="shrink-0 text-right">
+                      <p className="text-base font-medium tabular-nums text-ink-800">
+                        {ticket.priceKobo === 0 ? "Free" : formatNaira(ticket.priceKobo)}
+                      </p>
+                      {ticket.priceKobo > 0 && details.feesPaidBy === "buyer" && (
+                        <p className="text-[12px] text-slate-500">+ booking fee</p>
+                      )}
+                    </div>
                   </div>
 
                   {ticket.perks.length > 0 && (
@@ -166,6 +172,8 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
                       priceKobo={ticket.priceKobo}
                       remaining={remaining}
                       showRemaining={details.showRemaining}
+                      feesPaidBy={details.feesPaidBy}
+                      organizerCreatedAt={event.organizer.createdAt.toISOString()}
                       maxPerBuyer={ticket.maxPerBuyer}
                       disabled={!!disabledReason}
                       disabledReason={disabledReason}

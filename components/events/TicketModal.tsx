@@ -11,6 +11,7 @@ import { validateRegistration, type RegistrationFieldDef } from "@/lib/event-det
 import { formatNaira } from "@/lib/format";
 import { useSubmitLock } from "@/lib/use-submit-lock";
 import { ensurePaystack, PAYSTACK_UNAVAILABLE } from "@/lib/paystack-client";
+import { calculateSaleFees, type FeesPaidBy } from "@/lib/billing/fees";
 
 interface TicketModalProps {
   ticketTypeId: string;
@@ -18,6 +19,9 @@ interface TicketModalProps {
   priceKobo: number;
   remaining: number;
   showRemaining?: boolean;
+  /** "buyer" adds a booking fee on top; the server computes the same figure. */
+  feesPaidBy?: FeesPaidBy;
+  organizerCreatedAt?: string;
   maxPerBuyer: number | null;
   disabled?: boolean;
   disabledReason?: string;
@@ -34,6 +38,8 @@ export function TicketModal({
   priceKobo,
   remaining,
   showRemaining = false,
+  feesPaidBy = "organizer",
+  organizerCreatedAt,
   maxPerBuyer,
   disabled,
   disabledReason,
@@ -53,6 +59,11 @@ export function TicketModal({
 
   const maxQty = Math.max(1, Math.min(remaining, maxPerBuyer ?? MAX_PER_ORDER, MAX_PER_ORDER));
   const isFree = priceKobo === 0;
+  const fees =
+    !isFree && feesPaidBy === "buyer" && organizerCreatedAt
+      ? calculateSaleFees({ subtotalKobo: priceKobo * quantity, organizerCreatedAt: new Date(organizerCreatedAt), feesPaidBy })
+      : null;
+  const totalKobo = fees?.chargeKobo ?? priceKobo * quantity;
 
   useEffect(() => {
     if (!open) return;
@@ -261,10 +272,24 @@ export function TicketModal({
                 </div>
 
                 <div className="border-t border-slate-100 px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4">
+                  {!isFree && fees && (
+                    <dl className="mb-2 space-y-1 text-[13px] text-slate-500">
+                      <div className="flex justify-between">
+                        <dt>
+                          {quantity} × {formatNaira(priceKobo)}
+                        </dt>
+                        <dd className="tabular-nums">{formatNaira(priceKobo * quantity)}</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt>Booking fee</dt>
+                        <dd className="tabular-nums">{formatNaira(fees.buyerFeeKobo ?? 0)}</dd>
+                      </div>
+                    </dl>
+                  )}
                   {!isFree && (
                     <div className="mb-3 flex items-baseline justify-between text-sm">
                       <span className="text-slate-500">Total</span>
-                      <span className="text-lg font-medium tabular-nums text-ink-800">{formatNaira(priceKobo * quantity)}</span>
+                      <span className="text-lg font-medium tabular-nums text-ink-800">{formatNaira(totalKobo)}</span>
                     </div>
                   )}
                   <button

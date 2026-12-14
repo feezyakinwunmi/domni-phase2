@@ -25,7 +25,12 @@ import { useSubmitLock } from "@/lib/use-submit-lock";
 import { useRenderedUserId } from "@/components/auth/AccountGuard";
 
 // Shape of the event the edit page passes in (Prisma row + relations).
-export const HERO_EFFECTS: { value: EventDetails["heroEffect"]; label: string; hint: string }[] = [
+export const FEE_OPTIONS: { value: EventDetails["feesPaidBy"]; label: string; hint: string }[] = [
+  { value: "organizer", label: "I'll cover them", hint: "Buyers pay the ticket price. Fees come out of your payout." },
+  { value: "buyer", label: "Buyer pays", hint: "A booking fee is added at checkout. You get the full ticket price." },
+];
+
+const HERO_EFFECTS: { value: EventDetails["heroEffect"]; label: string; hint: string }[] = [
   { value: "float", label: "Floating", hint: "Shapes drift around" },
   { value: "confetti", label: "Confetti", hint: "Confetti keeps falling" },
   { value: "orbit", label: "Orbit", hint: "Lights circle the flyer" },
@@ -485,6 +490,41 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
             <Plus size={14} /> Add section
           </Button>
         </div>
+
+        <fieldset className="rounded-xl border border-slate-200 bg-white px-4 py-3.5">
+          <legend className="sr-only">Who pays the fees</legend>
+          <p className="text-sm font-medium text-ink-800">Who pays the fees?</p>
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            Covers the DOMN9 fee and Paystack&apos;s card fee on paid tickets.
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {FEE_OPTIONS.map((o) => {
+              const active = details.feesPaidBy === o.value;
+              return (
+                <label
+                  key={o.value}
+                  className={
+                    "flex cursor-pointer gap-3 rounded-lg border px-3 py-2.5 transition-colors " +
+                    (active ? "border-violet-500 bg-violet-50" : "border-slate-200 hover:border-slate-300")
+                  }
+                >
+                  <input
+                    type="radio"
+                    name="feesPaidBy"
+                    value={o.value}
+                    checked={active}
+                    onChange={() => setDetails((d) => ({ ...d, feesPaidBy: o.value }))}
+                    className="mt-1 h-4 w-4 accent-violet-600"
+                  />
+                  <span>
+                    <span className={"block text-sm font-medium " + (active ? "text-violet-700" : "text-ink-800")}>{o.label}</span>
+                    <span className="block text-[12px] leading-snug text-slate-500">{o.hint}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
 
         <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-slate-300">
           <span>

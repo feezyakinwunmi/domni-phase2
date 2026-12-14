@@ -133,7 +133,7 @@ export function splitMatches(expected: SplitParams | undefined, verified: any): 
 export function splitFor(subaccountCode: string | null | undefined, fees: SaleFees): SplitParams {
   if (!subaccountCode) return {};
   // Paystack rejects a charge that leaves the subaccount nothing after its fee.
-  const maxCharge = Math.max(0, fees.subtotalKobo - fees.estimatedPaystackFeeKobo - 100);
+  const maxCharge = Math.max(0, (fees.chargeKobo ?? fees.subtotalKobo) - fees.estimatedPaystackFeeKobo - 100);
   return {
     subaccount: subaccountCode,
     transaction_charge: Math.min(fees.domniFeeKobo, maxCharge),

@@ -280,7 +280,9 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
     const saleFees = calculateSaleFees({
       subtotalKobo: ticketType.priceKobo * quantity,
       organizerCreatedAt: event.organizer.createdAt,
+      feesPaidBy: details.feesPaidBy,
     });
+    const chargeKobo = saleFees.chargeKobo ?? saleFees.subtotalKobo;
     const reference = `TICKET-${randomUUID()}`;
     // Organizer's share settles straight to their bank via their Paystack subaccount.
     const split = splitFor(await liveSubaccount(event.organizer.paystackSubaccountCode), saleFees);
@@ -289,7 +291,7 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
       data: {
         type: "TICKET_PURCHASE",
         status: "PENDING",
-        amountKobo: saleFees.subtotalKobo,
+        amountKobo: chargeKobo,
         reference,
         userId: buyerId,
         metadata: {
@@ -306,7 +308,7 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
       },
     });
 
-    return { status: "payment", reference, amountKobo: saleFees.subtotalKobo, email, publicKey, split };
+    return { status: "payment", reference, amountKobo: chargeKobo, email, publicKey, split };
   } catch (err) {
     return { status: "error", error: toUserMessage(err, "We couldn't start your registration. Please try again.") };
   }
@@ -412,7 +414,9 @@ export async function verifyTicketPurchase(reference: string): Promise<VerifyRes
                 estimatedPaystackFeeKobo: actualPaystackFeeKobo,
                 estimatedOrganizerNetKobo: Math.max(
                   0,
-                  metadata.saleFees.subtotalKobo - metadata.saleFees.domniFeeKobo - actualPaystackFeeKobo
+                  (metadata.saleFees.chargeKobo ?? metadata.saleFees.subtotalKobo) -
+                    metadata.saleFees.domniFeeKobo -
+                    actualPaystackFeeKobo
                 ),
               },
             },
