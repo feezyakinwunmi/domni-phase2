@@ -112,11 +112,12 @@ export async function createEventComment(input: {
     if (!event || event.status !== "PUBLISHED") return { ok: false, error: "Comments are closed for this event." };
 
     const viewer = await viewerFor(event.organizerId);
-    const name = (viewer.name ?? String(input.name ?? "")).trim().slice(0, MAX_NAME);
-    if (!name) return { ok: false, error: "Add your name so people know who's asking." };
-    // Guests can't pose as the organizer.
-    if (!viewer.isOrganizer && /\b(organi[sz]er|admin|domni|domnine|domn9)\b/i.test(name)) {
-      return { ok: false, error: "Please use your own name." };
+    // Signed-in people post under their account name. Guests may type a name or stay anonymous.
+    const typedName = String(input.name ?? "").trim().slice(0, MAX_NAME);
+    const name = (viewer.name?.trim().slice(0, MAX_NAME) || typedName || "Anonymous");
+    // Guests can't pose as the organizer or the platform.
+    if (!viewer.name && /\b(organi[sz]er|admin|domni|domnine|domn9)\b/i.test(typedName)) {
+      return { ok: false, error: "That name looks official. Pick another name or leave it blank." };
     }
 
     const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";

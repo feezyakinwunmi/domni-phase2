@@ -116,7 +116,6 @@ export function EventCommentsSheet({ eventId, eventTitle, count, variant = "card
   async function postImpl() {
     const text = message.trim();
     if (!text || posting) return;
-    if (!viewer?.name && !name.trim()) return setPostError("Add your name first.");
 
     setPosting(true);
     setPostError(null);
@@ -125,7 +124,7 @@ export function EventCommentsSheet({ eventId, eventTitle, count, variant = "card
     if (!res.ok) return setPostError(res.error);
 
     try {
-      if (!viewer?.name) localStorage.setItem(NAME_KEY, name.trim());
+      if (!viewer?.name && name.trim()) localStorage.setItem(NAME_KEY, name.trim());
     } catch {}
 
     const created = res.comment;
@@ -330,7 +329,7 @@ export function EventCommentsSheet({ eventId, eventTitle, count, variant = "card
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={50}
-                  placeholder="Your name"
+                  placeholder="Your name (optional)"
                   aria-label="Your name"
                   className="mb-2 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none placeholder:text-slate-400 focus:border-violet-400"
                 />
