@@ -34,7 +34,7 @@ export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, t
           : "text-[clamp(2.4rem,7vw,4.75rem)]";
 
   return (
-    <section className="relative isolate flex h-[100svh] min-h-[560px] flex-col overflow-hidden bg-[#0d0c15] text-white">
+    <section className="relative isolate flex min-h-[100svh] flex-col lg:h-[100svh] lg:min-h-[560px] overflow-hidden bg-[#0d0c15] text-white">
       {coverImage && (
         // The flyer's own colours, blurred, as the stage light.
         <img
@@ -57,7 +57,7 @@ export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, t
           All events
         </Link>
 
-        <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] items-center gap-5 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:grid-rows-1 lg:gap-16">
+        <div className="grid min-h-0 flex-1 content-center items-center gap-10 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:grid-rows-1 lg:gap-16">
           <div className="min-w-0">
             {eyebrow && <p className="text-sm text-white/60">{eyebrow}</p>}
             <h1 className={`mt-3 font-display font-semibold leading-[1.02] tracking-tight ${titleSize}`}>
