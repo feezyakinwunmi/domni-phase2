@@ -9,6 +9,7 @@ import { formatDate, formatNaira, formatTime } from "@/lib/format";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ColumnChart } from "@/components/ui/column-chart";
 import { Badge, Card, StatTile, STATUS_TONE } from "@/components/ui/panel";
+import { totalCapacity } from "@/lib/event-details";
 
 export default async function DashboardOverviewPage() {
   const user = await getCurrentUser();
@@ -158,7 +159,7 @@ type EventWithTickets = {
 function EventCard({ event, now }: { event: EventWithTickets; now: Date }) {
   const tts = event.sections.flatMap((s) => s.ticketTypes);
   const sold = tts.reduce((n, t) => n + t.quantitySold, 0);
-  const cap = tts.reduce((n, t) => n + t.quantity, 0);
+  const cap = totalCapacity(tts);
   const gross = tts.reduce((n, t) => n + t.quantitySold * t.priceKobo, 0);
   const pct = cap ? Math.round((sold / cap) * 100) : 0;
   const live = event.startsAt <= now && (event.endsAt ?? event.startsAt) >= now;
@@ -193,7 +194,7 @@ function EventCard({ event, now }: { event: EventWithTickets; now: Date }) {
         <div className="mt-3">
           <div className="flex justify-between text-xs">
             <span className="text-slate-500">
-              {sold} / {cap} sold
+              {cap === null ? `${sold} sold` : `${sold} / ${cap} sold`}
             </span>
             <span className="font-medium text-ink-800">{formatNaira(gross).replace("Free", "₦0")}</span>
           </div>

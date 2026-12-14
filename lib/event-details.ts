@@ -6,6 +6,16 @@ import { z } from "zod";
  * checkout form comes from here, so "School" can become "Organization",
  * "Church", "Company"… without code changes.
  */
+/** "Unlimited" tickets are stored as the largest quantity the form accepts. */
+export const UNLIMITED_QUANTITY = 1_000_000;
+export const isUnlimitedQuantity = (quantity: number) => quantity >= UNLIMITED_QUANTITY;
+
+/** Total capacity across ticket types, or null when any of them is unlimited. */
+export function totalCapacity(ticketTypes: { quantity: number }[]): number | null {
+  if (ticketTypes.some((t) => isUnlimitedQuantity(t.quantity))) return null;
+  return ticketTypes.reduce((n, t) => n + t.quantity, 0);
+}
+
 export const eventExtraSchema = z.object({
   id: z.string(),
   label: z.string().trim().min(1, "Give this detail a label").max(60),

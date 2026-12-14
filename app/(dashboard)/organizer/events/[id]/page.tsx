@@ -19,7 +19,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { isUuid } from "@/lib/errors";
 import { formatDateTime, formatNaira } from "@/lib/format";
-import { parseEventDetails } from "@/lib/event-details";
+import { isUnlimitedQuantity, parseEventDetails, totalCapacity } from "@/lib/event-details";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PublishButton } from "@/components/events/publish-button";
 import { DeleteButton } from "@/components/events/delete-button";
@@ -95,7 +95,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
 
   const details = parseEventDetails(event.details);
   const ticketTypes = event.sections.flatMap((s) => s.ticketTypes);
-  const totalTickets = ticketTypes.reduce((n, t) => n + t.quantity, 0);
+  const totalTickets = totalCapacity(ticketTypes) ?? "Unlimited";
   const totalSold = ticketTypes.reduce((n, t) => n + t.quantitySold, 0);
   const totalRevenue = ticketTypes.reduce((n, t) => n + t.priceKobo * t.quantitySold, 0);
   const shownFields = event.registrationFields.filter((f) => f.type !== "photo").slice(0, 3);
@@ -233,7 +233,8 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
 
                 <div className="mt-5 grid gap-4 md:grid-cols-2">
                   {section.ticketTypes.map((ticket) => {
-                    const pct = ticket.quantity ? Math.round((ticket.quantitySold / ticket.quantity) * 100) : 0;
+                    const unlimited = isUnlimitedQuantity(ticket.quantity);
+                    const pct = unlimited || !ticket.quantity ? 0 : Math.round((ticket.quantitySold / ticket.quantity) * 100);
                     return (
                       <div key={ticket.id} className="rounded-xl border border-slate-200 bg-white p-5">
                         <div className="flex items-start justify-between gap-4">
@@ -249,7 +250,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
                         <div className="mt-4">
                           <div className="flex justify-between text-xs text-slate-500">
                             <span>{ticket.quantitySold} sold</span>
-                            <span>{ticket.quantity - ticket.quantitySold} left</span>
+                            <span>{unlimited ? "Unlimited" : `${ticket.quantity - ticket.quantitySold} left`}</span>
                           </div>
                           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
                             <div className="h-full rounded-full bg-violet-500" style={{ width: `${pct}%` }} />

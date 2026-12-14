@@ -7,6 +7,7 @@ import { formatDate, formatNaira } from "@/lib/format";
 import { adminSetEventStatus, adminSetFeatured } from "@/lib/actions/admin";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { Badge, Card, FilterBar, PageHeader, Pagination, STATUS_TONE, Table, Td } from "@/components/ui/panel";
+import { totalCapacity } from "@/lib/event-details";
 
 type SP = { q?: string; status?: string; featured?: string; page?: string };
 const STATUSES: EventStatus[] = ["PUBLISHED", "DRAFT", "ENDED", "CANCELLED"];
@@ -57,7 +58,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
           {events.map((e) => {
             const tts = e.sections.flatMap((s) => s.ticketTypes);
             const sold = tts.reduce((n, t) => n + t.quantitySold, 0);
-            const cap = tts.reduce((n, t) => n + t.quantity, 0);
+            const cap = totalCapacity(tts);
             const gross = tts.reduce((n, t) => n + t.quantitySold * t.priceKobo, 0);
             return (
               <tr key={e.id} className="align-top">
@@ -79,7 +80,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                 </Td>
                 <Td><Badge tone={STATUS_TONE[e.status]}>{e.status}</Badge></Td>
                 <Td>{formatDate(e.startsAt)}</Td>
-                <Td>{sold} / {cap}</Td>
+                <Td>{cap === null ? `${sold} / Unlimited` : `${sold} / ${cap}`}</Td>
                 <Td className="font-medium text-ink-800">{formatNaira(gross).replace("Free", "₦0")}</Td>
                 <Td>
                   <div className="flex flex-wrap gap-1.5">

@@ -10,7 +10,7 @@ import { EventTabs } from "@/components/events/EventTabs";
 import { EventHero } from "@/components/events/EventHero";
 import { PartnerPackagesSection } from "@/components/partners/PartnerPackagesSection";
 import { formatDate, formatNaira, formatTime } from "@/lib/format";
-import { normalizeOptions, parseEventDetails } from "@/lib/event-details";
+import { isUnlimitedQuantity, normalizeOptions, parseEventDetails } from "@/lib/event-details";
 
 interface EventDetailsPageProps {
   params: Promise<{ slug: string }>;
@@ -159,7 +159,7 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
 
                   {remaining === 0 ? (
                     <p className="mt-4 text-[13px] text-red-600">Sold out</p>
-                  ) : details.showRemaining ? (
+                  ) : details.showRemaining && !isUnlimitedQuantity(ticket.quantity) ? (
                     <p className={`mt-4 text-[13px] ${remaining <= 10 ? "text-amber-700" : "text-slate-500"}`}>
                       {remaining <= 10 ? `Only ${remaining} left` : `${remaining} available`}
                     </p>

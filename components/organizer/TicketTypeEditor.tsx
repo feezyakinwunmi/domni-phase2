@@ -16,6 +16,7 @@ import type { TicketTemplate } from "@/components/events/TicketTemplatePicker";
 import type { TicketCustomization } from "@/components/tickets/types";
 import type { RegistrationFieldDraft } from "./RegistrationFormBuilder";
 import type { EventDetails } from "@/lib/event-details";
+import { UNLIMITED_QUANTITY } from "@/lib/event-details";
 
 // Neutral silhouette shown in previews when the form collects attendee photos.
 const SAMPLE_PHOTO =
@@ -68,6 +69,8 @@ export function TicketTypeEditor({
   plan,
   registrationFields,
 }: TicketTypeEditorProps) {
+  const isFree = ticketType.price.trim() !== "" && Number(ticketType.price) === 0;
+  const unlimited = Number(ticketType.quantity) >= UNLIMITED_QUANTITY;
   const [customizing, setCustomizing] = useState(false);
   const [previewing, setPreviewing] = useState(false);
 
@@ -126,27 +129,49 @@ export function TicketTypeEditor({
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
-          <Label>Price (₦)</Label>
-          <Input
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="0.01"
-            value={ticketType.price}
-            onChange={(e) => onChange({ price: e.target.value })}
-            placeholder="0 = free"
-          />
+          <div className="flex items-center justify-between gap-2">
+            <Label>Price (₦)</Label>
+            <QuickToggle label="Free" checked={isFree} onChange={(on) => onChange({ price: on ? "0" : "" })} />
+          </div>
+          {isFree ? (
+            <div className="flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-emerald-700">
+              Free
+            </div>
+          ) : (
+            <Input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.01"
+              value={ticketType.price}
+              onChange={(e) => onChange({ price: e.target.value })}
+              placeholder="e.g. 5000"
+            />
+          )}
         </div>
         <div>
-          <Label>Quantity</Label>
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={Math.max(1, ticketType.quantitySold)}
-            value={ticketType.quantity}
-            onChange={(e) => onChange({ quantity: e.target.value })}
-            placeholder="100"
-          />
+          <div className="flex items-center justify-between gap-2">
+            <Label>Quantity</Label>
+            <QuickToggle
+              label="Unlimited"
+              checked={unlimited}
+              onChange={(on) => onChange({ quantity: on ? String(UNLIMITED_QUANTITY) : "" })}
+            />
+          </div>
+          {unlimited ? (
+            <div className="flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-ink-800">
+              Unlimited
+            </div>
+          ) : (
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={Math.max(1, ticketType.quantitySold)}
+              value={ticketType.quantity}
+              onChange={(e) => onChange({ quantity: e.target.value })}
+              placeholder="100"
+            />
+          )}
         </div>
         <div>
           <Label>Max per buyer</Label>
@@ -240,5 +265,20 @@ export function confirmRemoveSold(name: string, sold: number) {
     `Remove "${name}"?\n\n${sold} ticket${sold === 1 ? " has" : "s have"} already been issued for it. ` +
       `${sold === 1 ? "It" : "They"} will be deleted when you save and won't work at the door. ` +
       `Payments are not refunded automatically.`
+  );
+}
+
+/** Small inline switch beside a field label. */
+function QuickToggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="mb-1.5 inline-flex cursor-pointer select-none items-center gap-1.5 text-[12px] font-medium text-slate-600">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-3.5 w-3.5 accent-violet-600"
+      />
+      {label}
+    </label>
   );
 }
