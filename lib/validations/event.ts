@@ -17,6 +17,8 @@ export const ticketTemplateCustomizationSchema = z.object({
   showVenue: z.boolean().optional(),
   showExtraFields: z.boolean().optional(),
   showTicketNumber: z.boolean().optional(),
+  stageEffect: z.enum(["float", "confetti", "orbit", "still"]).optional(),
+  stageMessage: z.string().trim().max(40).optional(),
 });
 
 export const ticketTypeSchema = z.object({

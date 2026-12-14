@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { uploadTicketLogo } from "@/lib/supabase/storage";
 import { ScaledTicket, useSampleQr, type TicketSample } from "./TicketPreviewModal";
-import type { ParticleVariant, TicketCustomization, TicketFinish, TicketFont } from "@/components/tickets/types";
+import type { ParticleVariant, StageEffect, TicketCustomization, TicketFinish, TicketFont } from "@/components/tickets/types";
 
 const PALETTES: { name: string; accent: string; secondary: string }[] = [
   { name: "Classic Ink", accent: "#0f172a", secondary: "#6d5ae6" },
@@ -46,6 +46,15 @@ const OVERLAYS: { value: ParticleVariant; label: string }[] = [
   { value: "stars", label: "Stars" },
   { value: "confetti", label: "Confetti" },
 ];
+
+const STAGE_EFFECTS: { value: StageEffect; label: string; hint: string }[] = [
+  { value: "float", label: "Floating", hint: "Shapes and mini tickets drift around" },
+  { value: "confetti", label: "Confetti", hint: "Confetti keeps falling" },
+  { value: "orbit", label: "Orbit", hint: "Lights circle the ticket" },
+  { value: "still", label: "Still", hint: "No motion" },
+];
+
+const STAGE_MESSAGE_IDEAS = ["You're in", "See you there", "Let's go", "It's a date", "Welcome to the family"];
 
 const HEADLINE_IDEAS = ["Admit One", "VIP Access", "All Access", "Backstage", "Founders Circle", "Press Pass", "Guest List"];
 
@@ -285,6 +294,45 @@ export function TicketCustomizeModal({ value, templateKey, sample, onSave, onClo
                 placeholder="e.g. Non-transferable · Doors open 5 PM"
                 onChange={(e) => set({ footerNote: e.target.value })}
               />
+            </Section>
+
+            <Section title="Ticket page">
+              <p className="-mt-1 mb-3 text-xs text-slate-500">
+                What buyers see when they open their ticket: an animated backdrop with your message floating beside it.
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                {STAGE_EFFECTS.map((o) => {
+                  const active = (draft.stageEffect ?? "float") === o.value;
+                  return (
+                    <button
+                      key={o.value}
+                      type="button"
+                      title={o.hint}
+                      onClick={() => set({ stageEffect: o.value === "float" ? undefined : o.value })}
+                      className={cn(
+                        "rounded-lg border py-2 text-[11px] font-medium transition",
+                        active ? "border-violet-500 bg-violet-50 text-violet-700" : "border-slate-200 text-slate-600 hover:border-slate-300"
+                      )}
+                    >
+                      {o.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <Label className="mt-4">Floating message</Label>
+              <Input
+                value={draft.stageMessage ?? ""}
+                maxLength={40}
+                placeholder="You're in"
+                onChange={(e) => set({ stageMessage: e.target.value })}
+              />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {STAGE_MESSAGE_IDEAS.map((m) => (
+                  <button key={m} type="button" onClick={() => set({ stageMessage: m })} className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] text-slate-600 hover:bg-violet-100 hover:text-violet-700">
+                    {m}
+                  </button>
+                ))}
+              </div>
             </Section>
 
             <Section title="Show on ticket">

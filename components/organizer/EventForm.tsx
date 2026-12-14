@@ -25,7 +25,14 @@ import { useSubmitLock } from "@/lib/use-submit-lock";
 import { useRenderedUserId } from "@/components/auth/AccountGuard";
 
 // Shape of the event the edit page passes in (Prisma row + relations).
-export interface EventFormInitialData {
+export const HERO_EFFECTS: { value: EventDetails["heroEffect"]; label: string; hint: string }[] = [
+  { value: "float", label: "Floating", hint: "Shapes drift around" },
+  { value: "confetti", label: "Confetti", hint: "Confetti keeps falling" },
+  { value: "orbit", label: "Orbit", hint: "Lights circle the flyer" },
+  { value: "still", label: "Still", hint: "No motion" },
+];
+
+interface EventFormInitialData {
   id: string;
   title: string;
   description: string | null;
@@ -420,8 +427,41 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
                   }}
                 />
               </label>
-              <span className="text-xs text-slate-400">JPG or PNG, up to 5 MB. 16:9 looks best.</span>
+              <span className="text-xs text-slate-400">JPG or PNG, up to 5 MB. Flyers and posters show in full, any shape.</span>
             </div>
+          </div>
+
+          <div className="sm:col-span-2">
+            <Label>Page animation</Label>
+            <p className="-mt-1 mb-2 text-xs text-slate-500">Plays behind your flyer at the top of the event page.</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {HERO_EFFECTS.map((o) => {
+                const active = details.heroEffect === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    onClick={() => setDetails((d) => ({ ...d, heroEffect: o.value }))}
+                    aria-pressed={active}
+                    className={
+                      "rounded-xl border px-3 py-2.5 text-left transition-colors " +
+                      (active ? "border-violet-500 bg-violet-50" : "border-slate-200 hover:border-slate-300")
+                    }
+                  >
+                    <span className={"block text-sm font-medium " + (active ? "text-violet-700" : "text-ink-800")}>{o.label}</span>
+                    <span className="block text-[12px] leading-snug text-slate-500">{o.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <Label className="mt-4">Floating tagline (optional)</Label>
+            <Input
+              value={details.heroTagline}
+              maxLength={80}
+              placeholder="e.g. The biggest night of the year"
+              onChange={(e) => setDetails((d) => ({ ...d, heroTagline: e.target.value }))}
+            />
           </div>
         </div>
 

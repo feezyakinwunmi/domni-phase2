@@ -130,3 +130,83 @@
     opacity: 1;
   }
 }
+
+/* ---- Ticket page stage ---------------------------------------------- */
+
+/* Each word rises in, then keeps drifting on its own rhythm. */
+@keyframes stage-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(-4deg);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes stage-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-0.12em) rotate(-1.5deg);
+  }
+}
+.stage-word {
+  display: inline-block;
+  opacity: 0;
+  animation:
+    stage-word-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    stage-bob 5s ease-in-out infinite;
+}
+
+@keyframes stage-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(14px, -26px, 0) rotate(40deg);
+  }
+  66% {
+    transform: translate3d(-12px, -10px, 0) rotate(-25deg);
+  }
+}
+@keyframes stage-fall {
+  from {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(30px, 120vh, 0) rotate(720deg);
+  }
+}
+@keyframes stage-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes stage-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes stage-deal {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(8deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stage-deal {
+  animation: stage-deal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+.stage-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.09);
+}

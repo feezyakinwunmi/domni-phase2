@@ -20,6 +20,10 @@ export const eventDetailsSchema = z.object({
   partnerTabLabel: z.string().trim().max(40).default("Partner with us"),
   /** Show "N tickets left" to buyers. Off by default; "Sold out" always shows. */
   showRemaining: z.boolean().default(false),
+  /** Animated backdrop behind the flyer at the top of the event page. */
+  heroEffect: z.enum(["float", "confetti", "orbit", "still"]).default("float"),
+  /** Optional line that floats under the title, e.g. "The biggest party of the year". */
+  heroTagline: z.string().trim().max(80).default(""),
   extras: z.array(eventExtraSchema).max(20).default([]),
 });
 
@@ -33,6 +37,8 @@ export const DEFAULT_EVENT_DETAILS: EventDetails = {
   emailLabel: "Email",
   partnerTabLabel: "Partner with us",
   showRemaining: false,
+  heroEffect: "float",
+  heroTagline: "",
   extras: [],
 };
 

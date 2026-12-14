@@ -9,7 +9,7 @@ import { formatDate, formatTime } from "@/lib/format";
 import TicketRenderer from "@/components/tickets/TicketRenderer";
 import type { TicketCustomization } from "@/components/tickets/types";
 import { TicketActions } from "./TicketActions";
-import { DownloadableTicket } from "@/components/tickets/DownloadableTicket";
+import { TicketShowcase } from "@/components/tickets/TicketShowcase";
 
 export const metadata = { title: "Your tickets — DOMN9", robots: { index: false } };
 
@@ -104,45 +104,39 @@ export default async function TicketSuccessPage({
   const sponsorLogos = sponsors.map((s) => s.logoUrl!).filter(Boolean);
   const tickets = await Promise.all(result.tickets.map((t) => toRenderData(t, sponsorLogos)));
 
+  const showcase = tickets.map((t, i) => ({
+    ...t,
+    filename: `${event.title}-${t.data.ticketNumber ?? i + 1}`,
+  }));
+
   return (
-    <main className="min-h-screen bg-slate-100 px-2 py-10 print:bg-white print:p-0">
-      <div className="mx-auto mb-8 max-w-xl text-center print:hidden">
-        <p className="text-sm font-semibold text-emerald-600">You're in</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-900">
-          {tickets.length > 1 ? `Your ${tickets.length} tickets` : "Your ticket"}
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Show the QR code at the entrance. Bookmark this page or save it as a PDF — it's your proof of entry.
-        </p>
+    <main className="min-h-screen bg-[#0d0c15] print:bg-white">
+      <div className="print:hidden">
+        <TicketShowcase
+          tickets={showcase}
+          eventTitle={event.title}
+          eventMeta={`${formatDate(event.startsAt)} · ${formatTime(event.startsAt)}${event.venue ? ` · ${event.venue}` : ""}`}
+          actions={
+            <div className="[&_button]:border-white/15 [&_button]:bg-white/5 [&_button]:text-white [&_button:hover]:bg-white/10">
+              <TicketActions eventTitle={event.title} count={tickets.length} />
+              <Link
+                href={`/events/${event.slug}`}
+                className="mt-4 block text-center text-sm text-white/50 transition-colors hover:text-white lg:text-left"
+              >
+                Back to event page
+              </Link>
+            </div>
+          }
+        />
       </div>
 
-      <div className="flex flex-col items-center gap-10">
-        {tickets.map((t, i) => (
-          <section key={t.id} className="flex flex-col items-center print:break-after-page" aria-label={`Ticket ${i + 1}`}>
-            {tickets.length > 1 && (
-              <p className="mb-3 text-xs font-semibold text-slate-400 print:hidden">
-                Ticket {i + 1} of {tickets.length}
-              </p>
-            )}
-            {t.status !== "VALID" && (
-              <p className="mb-3 rounded-md bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
-                {t.status === "CHECKED_IN" ? "Already checked in" : `This ticket is ${t.status.toLowerCase()}`}
-              </p>
-            )}
-            <div className="max-w-full overflow-x-auto">
-              <DownloadableTicket index={i} filename={`${event.title}-${t.data.ticketNumber ?? i + 1}`}>
-                <TicketRenderer templateKey={t.templateKey} customization={t.customization} data={t.data} />
-              </DownloadableTicket>
-            </div>
+      {/* Print / PDF: every ticket at full size, one per page */}
+      <div className="hidden print:block">
+        {tickets.map((t) => (
+          <section key={t.id} className="flex justify-center py-6 print:break-after-page">
+            <TicketRenderer templateKey={t.templateKey} customization={t.customization} data={t.data} />
           </section>
         ))}
-      </div>
-
-      <div className="mx-auto mt-8 w-full max-w-md print:hidden">
-        <TicketActions eventTitle={event.title} count={tickets.length} />
-        <Link href={`/events/${event.slug}`} className="mt-4 block text-center text-sm text-slate-500 hover:text-violet-600">
-          Back to event page
-        </Link>
       </div>
     </main>
   );

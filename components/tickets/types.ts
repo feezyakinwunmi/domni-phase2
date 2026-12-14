@@ -20,6 +20,8 @@ export interface TicketRenderData {
 export type ParticleVariant = "none" | "dots" | "geometric" | "confetti" | "waves" | "stars";
 export type TicketFont = "default" | "serif" | "mono" | "display";
 export type TicketFinish = "none" | "gloss" | "foil" | "grain";
+import type { StageEffect } from "@/components/stage/Stage";
+export type { StageEffect };
 
 export interface TicketCustomization {
   logoUrl?: string;
@@ -35,6 +37,10 @@ export interface TicketCustomization {
   showVenue?: boolean;
   showExtraFields?: boolean;
   showTicketNumber?: boolean;
+  /** Ticket page backdrop. Defaults to "float". */
+  stageEffect?: StageEffect;
+  /** Big floating line on the ticket page. Defaults to "You're in". */
+  stageMessage?: string;
 }
 
 export type TicketTemplateProps = {

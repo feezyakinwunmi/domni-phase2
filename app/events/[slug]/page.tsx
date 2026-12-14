@@ -7,6 +7,7 @@ import { TicketModal } from "@/components/events/TicketModal";
 import { Navbar } from "@/components/landing/Navbar";
 import { EventCommentsSheet } from "@/components/events/EventCommentsSheet";
 import { EventTabs } from "@/components/events/EventTabs";
+import { EventHero } from "@/components/events/EventHero";
 import { PartnerPackagesSection } from "@/components/partners/PartnerPackagesSection";
 import { formatDate, formatNaira, formatTime } from "@/lib/format";
 import { normalizeOptions, parseEventDetails } from "@/lib/event-details";
@@ -191,49 +192,34 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
 
   return (
     <main className="min-h-screen bg-slate-50 pb-28 lg:pb-20">
-      <Navbar tone="light" />
+      <Navbar tone="dark" />
 
-      <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 md:pt-24">
-        <Link href="/events" className="-ml-2 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm text-slate-500 hover:text-ink-800">
-          <ArrowLeft className="h-4 w-4" />
-          All events
-        </Link>
-
-        <div className="mt-2 overflow-hidden rounded-2xl bg-ink-800">
-          {event.coverImage ? (
-            <img src={event.coverImage} alt="" fetchPriority="high" className="aspect-[16/9] max-h-[460px] w-full object-cover" />
-          ) : (
-            <div className="flex aspect-[21/9] max-h-[320px] items-end p-6 md:p-10">
-              <p className="max-w-2xl font-display text-3xl font-medium leading-tight text-white md:text-5xl">{event.title}</p>
-            </div>
-          )}
-        </div>
-
-        <div className="grid gap-10 pt-8 lg:grid-cols-[1fr_340px] lg:pt-10">
-          <div className="min-w-0">
-            <p className="text-sm text-slate-500">
+      <EventHero
+        title={event.title}
+        coverImage={event.coverImage}
+        effect={details.heroEffect}
+        tagline={details.heroTagline || undefined}
+        eyebrow={
+          event.schoolName || status ? (
+            <>
               {event.schoolName && <span>{event.schoolName}</span>}
-              {event.schoolName && status && <span className="mx-2 text-slate-300">·</span>}
-              {status && <span className={hasEnded ? "" : "font-medium text-emerald-700"}>{status}</span>}
-            </p>
-            <h1 className="mt-2 font-display text-[32px] font-medium leading-tight tracking-[-0.02em] text-ink-800 md:text-[44px]">
-              {event.title}
-            </h1>
+              {event.schoolName && status && <span className="mx-2 text-white/30">·</span>}
+              {status && <span className={hasEnded ? "" : "font-medium text-emerald-300"}>{status}</span>}
+            </>
+          ) : undefined
+        }
+        date={formatDate(event.startsAt)}
+        time={event.endsAt ? `${formatTime(event.startsAt)} – ${formatTime(event.endsAt)}` : formatTime(event.startsAt)}
+        venue={event.venue || "TBA"}
+        priceLabel={cheapest === null ? "Coming soon" : cheapest === 0 ? "Free" : formatNaira(cheapest)}
+        ended={hasEnded}
+      />
 
-            <dl className="mt-6 grid gap-x-8 gap-y-4 border-y border-slate-200 py-5 sm:grid-cols-2">
-              {infoRows.map((row) => (
-                <div key={row.label} className="flex items-start gap-3">
-                  <span className="mt-0.5">{row.icon}</span>
-                  <div className="min-w-0">
-                    <dt className="text-[13px] text-slate-500">{row.label}</dt>
-                    <dd className="text-[15px] font-medium text-ink-800">{row.value}</dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
-
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid gap-10 pt-10 lg:grid-cols-[1fr_340px] lg:pt-14">
+          <div className="min-w-0">
             {event.description && (
-              <section className="mt-10">
+              <section>
                 <h2 className="text-lg font-medium text-ink-800">About this event</h2>
                 <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-slate-600">{event.description}</p>
               </section>
