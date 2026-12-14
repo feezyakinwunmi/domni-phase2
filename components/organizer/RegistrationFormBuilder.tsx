@@ -15,6 +15,8 @@ import {
   isChoiceType,
   type FieldType,
   type FieldPreset,
+  groupLinkedOptions,
+  LINK_SEP,
 } from "@/lib/event-details";
 
 export interface RegistrationFieldDraft {
@@ -49,6 +51,35 @@ function fromPreset(preset: FieldPreset): RegistrationFieldDraft {
     required: false,
     options: preset.options ?? [],
   };
+}
+
+/** One "Group / Option" per line, e.g. "Zone 1 / House of Prayer". */
+function LinkedOptionsEditor({ options, onChange }: { options: string[]; onChange: (o: string[]) => void }) {
+  const [text, setText] = useState(options.join("\n"));
+  const groups = groupLinkedOptions(options);
+  const parse = (raw: string) =>
+    [...new Set(raw.split("\n").map((l) => l.replace(/\s*\/\s*/, LINK_SEP).replace(/,/g, " ").trim()).filter((l) => l.includes(LINK_SEP)))];
+
+  return (
+    <div>
+      <Label>Options</Label>
+      <textarea
+        value={text}
+        rows={8}
+        onChange={(e) => {
+          setText(e.target.value);
+          onChange(parse(e.target.value));
+        }}
+        placeholder={"Zone 1 / House of Prayer\nZone 1 / Temple of Praise\nZone 2 / Pentecost Assembly"}
+        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 font-mono text-[13px] leading-6 text-ink-800 placeholder:text-slate-400 focus:border-violet-400"
+      />
+      <p className="mt-1 text-xs text-slate-500">
+        One per line: the first dropdown&apos;s choice, a slash, then the second&apos;s. Add a line starting
+        with &ldquo;Other /&rdquo; to let people type their own answer.{" "}
+        {groups.length > 0 && `${groups.length} group${groups.length === 1 ? "" : "s"}, ${options.length} options.`}
+      </p>
+    </div>
+  );
 }
 
 function OptionsEditor({ options, onChange }: { options: string[]; onChange: (o: string[]) => void }) {
@@ -155,7 +186,14 @@ export function RegistrationFormBuilder({ fields, onChange, nameLabel, emailLabe
   function changeType(field: RegistrationFieldDraft, type: FieldType) {
     update(field.id, {
       type,
-      options: isChoiceType(type) && field.options.length === 0 ? ["Option 1", "Option 2"] : field.options,
+      options:
+        type === "linked"
+          ? field.options.some((o) => o.includes(LINK_SEP))
+            ? field.options
+            : ["Group 1 / Option 1", "Group 1 / Option 2", "Group 2 / Option 3"]
+          : isChoiceType(type) && field.options.length === 0
+            ? ["Option 1", "Option 2"]
+            : field.options,
     });
   }
 
@@ -326,20 +364,34 @@ export function RegistrationFormBuilder({ fields, onChange, nameLabel, emailLabe
 
                       {field.type !== "radio" && field.type !== "checkbox" && (
                         <div>
-                          <Label>{field.type === "select" ? "Prompt text" : field.type === "photo" ? "Instructions" : "Placeholder"}</Label>
+                          <Label>
+                            {field.type === "select"
+                              ? "Prompt text"
+                              : field.type === "photo"
+                                ? "Instructions"
+                                : field.type === "linked"
+                                  ? "Names of the two dropdowns"
+                                  : "Placeholder"}
+                          </Label>
                           <Input
                             value={field.placeholder}
-                            placeholder="Optional hint shown in the box"
+                            placeholder={field.type === "linked" ? "e.g. Zone / Parish" : "Optional hint shown in the box"}
                             maxLength={120}
                             onChange={(e) => update(field.id, { placeholder: e.target.value })}
                           />
                         </div>
                       )}
 
-                      {isChoiceType(field.type) && (
+                      {field.type === "linked" ? (
                         <div className="sm:col-span-2">
-                          <OptionsEditor options={field.options} onChange={(options) => update(field.id, { options })} />
+                          <LinkedOptionsEditor options={field.options} onChange={(options) => update(field.id, { options })} />
                         </div>
+                      ) : (
+                        isChoiceType(field.type) && (
+                          <div className="sm:col-span-2">
+                            <OptionsEditor options={field.options} onChange={(options) => update(field.id, { options })} />
+                          </div>
+                        )
                       )}
                     </div>
                   )}

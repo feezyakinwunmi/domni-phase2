@@ -2,7 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import { PhotoField } from "./PhotoField";
-import type { RegistrationFieldDef } from "@/lib/event-details";
+import { useState } from "react";
+import { groupLinkedOptions, LINK_OTHER, LINK_SEP, linkedLevelNames, linkedOtherText, type RegistrationFieldDef } from "@/lib/event-details";
 
 const inputClass =
   "h-11 w-full rounded-[10px] border border-slate-200 bg-white px-3.5 text-sm text-ink-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10";
@@ -143,6 +144,19 @@ export function RegistrationFields({
             );
             break;
 
+          case "linked":
+            control = (
+              <LinkedSelect
+                id={id}
+                field={field}
+                value={value}
+                invalid={!!errors[field.id]}
+                className={cn(inputClass, errorClass(field.id))}
+                onChange={(v) => onAnswerChange(field.id, v)}
+              />
+            );
+            break;
+
           case "radio":
             control = (
               <div role="radiogroup" className="flex flex-wrap gap-2" {...common}>
@@ -236,6 +250,84 @@ export function RegistrationFields({
           </FieldShell>
         );
       })}
+    </div>
+  );
+}
+
+/** Two dropdowns: pick a group (e.g. zone), then one of its options (e.g. parish). */
+function LinkedSelect({
+  id,
+  field,
+  value,
+  invalid,
+  className,
+  onChange,
+}: {
+  id: string;
+  field: RegistrationFieldDef;
+  value: string;
+  invalid: boolean;
+  className: string;
+  onChange: (value: string) => void;
+}) {
+  const groups = groupLinkedOptions(field.options);
+  const [first, second] = linkedLevelNames(field.placeholder);
+  const otherText = linkedOtherText(field.options, value);
+  const fromValue =
+    otherText !== null ? LINK_OTHER : groups.find((g) => g.items.some((i) => i.value === value))?.group ?? "";
+  const [group, setGroup] = useState(fromValue);
+  const picked = fromValue || group;
+  const current = groups.find((g) => g.group === picked);
+  const typing = picked === LINK_OTHER;
+
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <select
+        id={id}
+        aria-label={first}
+        aria-invalid={invalid}
+        className={className}
+        value={picked}
+        onChange={(e) => {
+          setGroup(e.target.value);
+          onChange(""); // a new group clears the old pick
+        }}
+      >
+        <option value="">Select {first.toLowerCase()}…</option>
+        {groups.map((g) => (
+          <option key={g.group} value={g.group}>
+            {g.group}
+          </option>
+        ))}
+      </select>
+      {typing ? (
+        <input
+          aria-label={second}
+          aria-invalid={invalid}
+          className={className}
+          value={otherText ?? ""}
+          maxLength={120}
+          autoFocus
+          placeholder={`Type your ${second.toLowerCase()}`}
+          onChange={(e) => onChange(e.target.value ? `${LINK_OTHER}${LINK_SEP}${e.target.value}` : "")}
+        />
+      ) : (
+      <select
+        aria-label={second}
+        aria-invalid={invalid}
+        className={className}
+        value={value}
+        disabled={!current}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        <option value="">{current ? `Select ${second.toLowerCase()}…` : `Choose a ${first.toLowerCase()} first`}</option>
+        {current?.items.map((i) => (
+          <option key={i.value} value={i.value}>
+            {i.label}
+          </option>
+        ))}
+      </select>
+      )}
     </div>
   );
 }

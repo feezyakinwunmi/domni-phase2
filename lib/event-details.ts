@@ -115,6 +115,7 @@ export const FIELD_TYPES = [
   "radio",
   "checkbox",
   "photo",
+  "linked",
 ] as const;
 
 export type FieldType = (typeof FIELD_TYPES)[number];
@@ -131,9 +132,46 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   radio: "Single choice",
   checkbox: "Multiple choice",
   photo: "Photo upload",
+  linked: "Linked dropdowns",
 };
 
-export const CHOICE_TYPES: readonly FieldType[] = ["select", "radio", "checkbox"];
+export const CHOICE_TYPES: readonly FieldType[] = ["select", "radio", "checkbox", "linked"];
+
+/**
+ * "Linked dropdowns": pick a group, then one of its options (e.g. Zone → Parish).
+ * Each option is stored as "Group / Option"; the answer is that same string.
+ * The placeholder names the two levels, e.g. "Zone / Parish".
+ */
+export const LINK_SEP = " / ";
+
+export function groupLinkedOptions(options: string[]) {
+  const groups: { group: string; items: { label: string; value: string }[] }[] = [];
+  for (const value of options) {
+    const at = value.indexOf(LINK_SEP);
+    if (at < 0) continue;
+    const group = value.slice(0, at).trim();
+    const label = value.slice(at + LINK_SEP.length).trim();
+    if (!group || !label) continue;
+    let g = groups.find((x) => x.group === group);
+    if (!g) groups.push((g = { group, items: [] }));
+    g.items.push({ label, value });
+  }
+  return groups;
+}
+
+/** A group named "Other" lets people type their own answer instead of picking one. */
+export const LINK_OTHER = "Other";
+
+export function linkedOtherText(options: string[], value: string) {
+  const prefix = `${LINK_OTHER}${LINK_SEP}`;
+  if (!value.startsWith(prefix) || !options.some((o) => o.startsWith(prefix))) return null;
+  return value.slice(prefix.length);
+}
+
+export function linkedLevelNames(placeholder?: string | null): [string, string] {
+  const [a, b] = (placeholder ?? "").split("/").map((s) => s.trim());
+  return [a || "Group", b || "Option"];
+}
 
 export function isChoiceType(type: string) {
   return (CHOICE_TYPES as readonly string[]).includes(type);
@@ -158,6 +196,14 @@ export const FIELD_PRESETS: FieldPreset[] = [
   { key: "radio", label: "Single choice", type: "radio", options: ["Yes", "No"], group: "basic" },
   { key: "checkbox", label: "Multiple choice", type: "checkbox", options: ["Option 1", "Option 2"], group: "basic" },
   { key: "url", label: "Link", type: "url", placeholder: "https://", group: "basic" },
+  {
+    key: "linked",
+    label: "Linked dropdowns",
+    type: "linked",
+    placeholder: "Zone / Parish",
+    options: ["Zone 1 / Parish A", "Zone 1 / Parish B", "Zone 2 / Parish C"],
+    group: "basic",
+  },
   // people
   { key: "photo", label: "Profile photo", type: "photo", placeholder: "A clear photo of your face — it appears on your ticket", group: "people" },
   { key: "phone", label: "Phone number", type: "phone", placeholder: "080…", group: "people" },
@@ -247,6 +293,14 @@ export function validateRegistration(
       case "select":
       case "radio":
         if (field.options.length && !field.options.includes(value)) errors[field.id] = "Pick one of the options.";
+        break;
+      case "linked":
+        if (linkedOtherText(field.options, value) !== null) {
+          if (!linkedOtherText(field.options, value)!.trim()) errors[field.id] = "Type your answer.";
+        } else if (field.options.length && !field.options.includes(value)) {
+          const [, second] = linkedLevelNames(field.placeholder);
+          errors[field.id] = `Choose your ${second.toLowerCase()}.`;
+        }
         break;
       case "checkbox": {
         const picked = value.split(",").map((s) => s.trim()).filter(Boolean);
