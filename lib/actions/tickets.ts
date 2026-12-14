@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateSaleFees, type SaleFees } from "@/lib/billing/fees";
-import { splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
+import { liveSubaccount, splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
 import { isUuid, toUserMessage } from "@/lib/errors";
 import {
   normalizeOptions,
@@ -283,7 +283,7 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
     });
     const reference = `TICKET-${randomUUID()}`;
     // Organizer's share settles straight to their bank via their Paystack subaccount.
-    const split = splitFor(event.organizer.paystackSubaccountCode, saleFees);
+    const split = splitFor(await liveSubaccount(event.organizer.paystackSubaccountCode), saleFees);
 
     await prisma.transaction.create({
       data: {

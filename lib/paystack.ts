@@ -1,9 +1,14 @@
 // Server-only: uses PAYSTACK_SECRET_KEY. Never import from a client component.
 import type { SaleFees } from "@/lib/billing/fees";
+import { prisma } from "@/lib/prisma";
 
 const BASE = "https://api.paystack.co";
 
-export class PaystackError extends Error {}
+export class PaystackError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message);
+  }
+}
 
 /** Server-to-server Paystack call. Throws PaystackError with Paystack's own message. */
 export async function paystack<T = any>(path: string, init: RequestInit & { revalidate?: number } = {}): Promise<T> {
@@ -19,7 +24,7 @@ export async function paystack<T = any>(path: string, init: RequestInit & { reva
 
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.status) {
-    throw new PaystackError(body?.message || `Paystack request failed (${res.status}).`);
+    throw new PaystackError(body?.message || `Paystack request failed (${res.status}).`, res.status);
   }
   return body.data as T;
 }
@@ -66,11 +71,41 @@ export async function upsertSubaccount(opts: {
   });
 
   if (opts.existingCode) {
-    const data = await paystack<{ subaccount_code: string }>(`/subaccount/${opts.existingCode}`, { method: "PUT", body });
-    return data.subaccount_code ?? opts.existingCode;
+    try {
+      const data = await paystack<{ subaccount_code: string }>(`/subaccount/${encodeURIComponent(opts.existingCode)}`, {
+        method: "PUT",
+        body,
+      });
+      return data.subaccount_code ?? opts.existingCode;
+    } catch (err) {
+      // The stored code belongs to a different Paystack account (e.g. after switching
+      // keys), so it doesn't exist here. Create a fresh subaccount instead.
+      const notFound = err instanceof PaystackError && (err.status === 404 || /not found/i.test(err.message));
+      if (!notFound) throw err;
+    }
   }
   const data = await paystack<{ subaccount_code: string }>("/subaccount", { method: "POST", body });
   return data.subaccount_code;
+}
+
+/**
+ * Returns the subaccount code if it exists on the connected Paystack account, else null.
+ * Codes saved under a different Paystack account would make the buyer's charge fail,
+ * so they're cleared and the sale falls back to a manual payout (flagged in admin).
+ */
+export async function liveSubaccount(code: string | null | undefined): Promise<string | null> {
+  if (!code) return null;
+  try {
+    await paystack(`/subaccount/${encodeURIComponent(code)}`, { revalidate: 600 });
+    return code;
+  } catch (err) {
+    const notFound = err instanceof PaystackError && (err.status === 404 || /not found/i.test(err.message));
+    if (!notFound) return code; // Paystack hiccup: don't block the sale on a lookup.
+    await prisma.profile
+      .updateMany({ where: { paystackSubaccountCode: code }, data: { paystackSubaccountCode: null } })
+      .catch(() => {});
+    return null;
+  }
 }
 
 export type SplitParams = {

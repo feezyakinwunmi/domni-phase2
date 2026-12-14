@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireEventOwner } from "@/lib/auth";
 import { calculateSaleFees, type SaleFees } from "@/lib/billing/fees";
 import { isUuid, toUserMessage, type ActionResult } from "@/lib/errors";
-import { splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
+import { liveSubaccount, splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
 import { isPartnerLogoUrl, partnerApplicationSchema, priceFor, unitsProblem } from "@/lib/partners";
 
 const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
@@ -83,7 +83,7 @@ async function createPayment(opts: {
   if (!publicKey) return { error: "Payments aren't configured yet. Please contact the organizer." };
 
   const saleFees = calculateSaleFees({ subtotalKobo: opts.amountKobo, organizerCreatedAt: opts.organizer.createdAt });
-  const split = splitFor(opts.organizer.paystackSubaccountCode, saleFees);
+  const split = splitFor(await liveSubaccount(opts.organizer.paystackSubaccountCode), saleFees);
   const reference = `PARTNER-${randomUUID()}`;
 
   const transaction = await prisma.transaction.create({

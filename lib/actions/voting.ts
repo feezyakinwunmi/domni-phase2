@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { calculateSaleFees, type SaleFees } from "@/lib/billing/fees";
 import { formatZodIssue, isUuid, toUserMessage, type ActionResult } from "@/lib/errors";
-import { splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
+import { liveSubaccount, splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
 
 const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
 
@@ -224,7 +224,7 @@ export async function initializeVotePayment(input: { nomineeId: string; voterEma
       subtotalKobo: campaign.pricePerVoteKobo * quantity,
       organizerCreatedAt: campaign.organizer.createdAt,
     });
-    const split = splitFor(campaign.organizer.paystackSubaccountCode, saleFees);
+    const split = splitFor(await liveSubaccount(campaign.organizer.paystackSubaccountCode), saleFees);
     const reference = `VOTE-${randomUUID()}`;
 
     await prisma.transaction.create({
