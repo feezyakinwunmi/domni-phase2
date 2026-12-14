@@ -18,6 +18,8 @@ export const eventDetailsSchema = z.object({
   nameLabel: z.string().trim().max(40).default("Full Name"),
   emailLabel: z.string().trim().max(40).default("Email"),
   partnerTabLabel: z.string().trim().max(40).default("Partner with us"),
+  /** Show "N tickets left" to buyers. Off by default; "Sold out" always shows. */
+  showRemaining: z.boolean().default(false),
   extras: z.array(eventExtraSchema).max(20).default([]),
 });
 
@@ -30,6 +32,7 @@ export const DEFAULT_EVENT_DETAILS: EventDetails = {
   nameLabel: "Full Name",
   emailLabel: "Email",
   partnerTabLabel: "Partner with us",
+  showRemaining: false,
   extras: [],
 };
 

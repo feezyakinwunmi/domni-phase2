@@ -17,6 +17,7 @@ interface TicketModalProps {
   ticketTitle: string;
   priceKobo: number;
   remaining: number;
+  showRemaining?: boolean;
   maxPerBuyer: number | null;
   disabled?: boolean;
   disabledReason?: string;
@@ -32,6 +33,7 @@ export function TicketModal({
   ticketTitle,
   priceKobo,
   remaining,
+  showRemaining = false,
   maxPerBuyer,
   disabled,
   disabledReason,
@@ -242,7 +244,13 @@ export function TicketModal({
                       </div>
                     </div>
                   )}
-                  {quantity >= maxQty && maxQty > 1 && <p className="mt-2 text-right text-[13px] text-slate-500">Maximum {maxQty} per order</p>}
+                  {quantity >= maxQty && maxQty > 1 && (
+                    <p className="mt-2 text-right text-[13px] text-slate-500">
+                      {showRemaining || maxQty === Math.min(maxPerBuyer ?? MAX_PER_ORDER, MAX_PER_ORDER)
+                        ? `Maximum ${maxQty} per order`
+                        : "That's the most you can buy right now"}
+                    </p>
+                  )}
 
                   {error && (
                     <div role="alert" className="mt-5 flex items-start gap-2 rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">

@@ -150,13 +150,13 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
                     </ul>
                   )}
 
-                  <p
-                    className={`mt-4 text-[13px] ${
-                      remaining === 0 ? "text-red-600" : remaining <= 10 ? "text-amber-700" : "text-slate-500"
-                    }`}
-                  >
-                    {remaining === 0 ? "Sold out" : remaining <= 10 ? `Only ${remaining} left` : `${remaining} available`}
-                  </p>
+                  {remaining === 0 ? (
+                    <p className="mt-4 text-[13px] text-red-600">Sold out</p>
+                  ) : details.showRemaining ? (
+                    <p className={`mt-4 text-[13px] ${remaining <= 10 ? "text-amber-700" : "text-slate-500"}`}>
+                      {remaining <= 10 ? `Only ${remaining} left` : `${remaining} available`}
+                    </p>
+                  ) : null}
 
                   <div className="mt-auto">
                     <TicketModal
@@ -164,6 +164,7 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
                       ticketTitle={ticket.title}
                       priceKobo={ticket.priceKobo}
                       remaining={remaining}
+                      showRemaining={details.showRemaining}
                       maxPerBuyer={ticket.maxPerBuyer}
                       disabled={!!disabledReason}
                       disabledReason={disabledReason}

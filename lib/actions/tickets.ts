@@ -99,7 +99,11 @@ function availabilityProblem(ticketType: LoadedTicketType, quantity: number): st
 
   const remaining = ticketType.quantity - ticketType.quantitySold;
   if (remaining <= 0) return "This ticket is sold out.";
-  if (quantity > remaining) return `Only ${remaining} ticket(s) left.`;
+  if (quantity > remaining) {
+    return parseEventDetails(event.details).showRemaining
+      ? `Only ${remaining} ticket(s) left.`
+      : "There aren't enough tickets left for that many. Try a smaller number.";
+  }
   if (ticketType.maxPerBuyer && quantity > ticketType.maxPerBuyer) {
     return `You can buy at most ${ticketType.maxPerBuyer} of this ticket.`;
   }
