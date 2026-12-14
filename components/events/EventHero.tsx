@@ -23,6 +23,15 @@ interface EventHeroProps {
  */
 export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, time, venue, priceLabel, ended }: EventHeroProps) {
   const titleWords = title.split(/\s+/).filter(Boolean).length;
+  // Long titles get a smaller size so they don't swamp the hero.
+  const titleSize =
+    title.length > 50
+      ? "text-[clamp(1.6rem,4.2vw,2.6rem)]"
+      : title.length > 32
+        ? "text-[clamp(1.85rem,5vw,3.1rem)]"
+        : title.length > 18
+          ? "text-[clamp(2.1rem,6vw,3.9rem)]"
+          : "text-[clamp(2.4rem,7vw,4.75rem)]";
 
   return (
     <section className="relative isolate flex h-[100svh] min-h-[560px] flex-col overflow-hidden bg-[#0d0c15] text-white">
@@ -51,7 +60,7 @@ export function EventHero({ title, coverImage, effect, tagline, eyebrow, date, t
         <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] items-center gap-5 pt-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:grid-rows-1 lg:gap-16">
           <div className="min-w-0">
             {eyebrow && <p className="text-sm text-white/60">{eyebrow}</p>}
-            <h1 className="mt-3 font-display text-[clamp(2.4rem,7vw,4.75rem)] font-semibold leading-[0.98] tracking-tight">
+            <h1 className={`mt-3 font-display font-semibold leading-[1.02] tracking-tight ${titleSize}`}>
               <FloatingWords text={title} accent={ACCENT} />
             </h1>
             {tagline && (

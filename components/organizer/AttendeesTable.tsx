@@ -1,0 +1,290 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Download, FileSpreadsheet, Search, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/format";
+import { LINK_SEP } from "@/lib/event-details";
+import {
+  FILTERABLE_TYPES,
+  GROUP_PREFIX,
+  STATUS_LABELS,
+  filtersToParams,
+  matchesAttendee,
+  type AttendeeFieldMeta,
+  type AttendeeFilters,
+  type AttendeeRow,
+} from "@/lib/attendees";
+
+const PAGE = 100;
+
+const STATUS_STYLES: Record<string, string> = {
+  VALID: "bg-slate-100 text-slate-600",
+  CHECKED_IN: "bg-emerald-100 text-emerald-700",
+  REFUNDED: "bg-amber-100 text-amber-700",
+  VOID: "bg-red-100 text-red-700",
+};
+
+const selectClass =
+  "h-10 min-w-0 rounded-[10px] border border-slate-200 bg-white px-3 text-sm text-ink-800 transition-colors hover:border-slate-300 focus:border-violet-400";
+
+/** Filter choices for one field, built from the answers people actually gave. */
+function choicesFor(field: AttendeeFieldMeta, rows: AttendeeRow[]) {
+  const values = new Map<string, number>();
+  for (const r of rows) {
+    const v = r.answers[field.id];
+    if (!v) continue;
+    const parts = field.type === "checkbox" ? v.split(",").map((s) => s.trim()).filter(Boolean) : [v];
+    for (const p of parts) values.set(p, (values.get(p) ?? 0) + 1);
+  }
+  const sorted = [...values.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+
+  if (field.type !== "linked") return { flat: sorted, groups: [] as { group: string; count: number; items: [string, number][] }[] };
+
+  const groups = new Map<string, { count: number; items: [string, number][] }>();
+  for (const [value, count] of sorted) {
+    const at = value.indexOf(LINK_SEP);
+    const group = at < 0 ? value : value.slice(0, at);
+    const g = groups.get(group) ?? { count: 0, items: [] };
+    g.count += count;
+    g.items.push([value, count]);
+    groups.set(group, g);
+  }
+  return { flat: [], groups: [...groups.entries()].map(([group, g]) => ({ group, ...g })) };
+}
+
+export function AttendeesTable({
+  eventId,
+  rows,
+  fields,
+  ticketTypes,
+  total,
+  nameLabel,
+  emailLabel,
+}: {
+  eventId: string;
+  rows: AttendeeRow[];
+  fields: AttendeeFieldMeta[];
+  ticketTypes: { id: string; title: string }[];
+  /** All registrations; can exceed rows.length on very large events. */
+  total: number;
+  nameLabel: string;
+  emailLabel: string;
+}) {
+  const [filters, setFilters] = useState<AttendeeFilters>({ answers: {} });
+  const [shown, setShown] = useState(PAGE);
+
+  const filterFields = useMemo(() => fields.filter((f) => FILTERABLE_TYPES.has(f.type)), [fields]);
+  const choices = useMemo(() => new Map(filterFields.map((f) => [f.id, choicesFor(f, rows)])), [filterFields, rows]);
+  const columns = useMemo(() => fields.filter((f) => f.type !== "photo").slice(0, 4), [fields]);
+
+  const matching = useMemo(() => rows.filter((r) => matchesAttendee(r, filters, fields)), [rows, filters, fields]);
+  const active =
+    !!filters.q?.trim() || !!filters.ticket || !!filters.status || Object.values(filters.answers ?? {}).some(Boolean);
+
+  const set = (patch: Partial<AttendeeFilters>) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    setShown(PAGE);
+  };
+  const setAnswer = (id: string, value: string) => set({ answers: { ...filters.answers, [id]: value } });
+
+  const params = filtersToParams(filters);
+  const exportHref = (format: "xlsx" | "csv") => {
+    const p = new URLSearchParams(params);
+    p.set("format", format);
+    return `/api/events/${eventId}/attendees?${p.toString()}`;
+  };
+  const exportCount = active ? matching.length : total;
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-semibold text-slate-900">Registrations</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            {total === 0
+              ? "No one has registered yet."
+              : active
+                ? `${matching.length} of ${rows.length} match`
+                : `${total} registration${total === 1 ? "" : "s"}`}
+          </p>
+        </div>
+        {total > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={exportHref("xlsx")}
+              className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-ink-800 px-4 text-sm font-medium text-white transition-colors hover:bg-ink-700"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              {active ? `Export ${exportCount} to Excel` : "Export to Excel"}
+            </a>
+            <a
+              href={exportHref("csv")}
+              className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            >
+              <Download className="h-4 w-4" />
+              CSV
+            </a>
+          </div>
+        )}
+      </div>
+
+      {total > 0 && (
+        <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={filters.q ?? ""}
+              onChange={(e) => set({ q: e.target.value })}
+              placeholder={`Search ${nameLabel.toLowerCase()}, ${emailLabel.toLowerCase()}, ticket number or any answer`}
+              aria-label="Search registrations"
+              className="h-10 w-full rounded-[10px] border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-ink-800 placeholder:text-slate-400 focus:border-violet-400 focus:bg-white"
+            />
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {ticketTypes.length > 1 && (
+              <select aria-label="Ticket type" className={selectClass} value={filters.ticket ?? ""} onChange={(e) => set({ ticket: e.target.value || undefined })}>
+                <option value="">All tickets</option>
+                {ticketTypes.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title}
+                  </option>
+                ))}
+              </select>
+            )}
+            <select aria-label="Check-in status" className={selectClass} value={filters.status ?? ""} onChange={(e) => set({ status: e.target.value || undefined })}>
+              <option value="">Any status</option>
+              <option value="CHECKED_IN">Checked in</option>
+              <option value="VALID">Not checked in</option>
+            </select>
+
+            {filterFields.map((f) => {
+              const c = choices.get(f.id)!;
+              if (!c.flat.length && !c.groups.length) return null;
+              return (
+                <select
+                  key={f.id}
+                  aria-label={f.label}
+                  className={cn(selectClass, "max-w-[260px]", filters.answers?.[f.id] && "border-violet-400 bg-violet-50")}
+                  value={filters.answers?.[f.id] ?? ""}
+                  onChange={(e) => setAnswer(f.id, e.target.value)}
+                >
+                  <option value="">{`${f.label}: all`}</option>
+                  {f.type === "linked"
+                    ? c.groups.map((g) => (
+                        <optgroup key={g.group} label={g.group}>
+                          <option value={`${GROUP_PREFIX}${g.group}`}>{`All of ${g.group} (${g.count})`}</option>
+                          {g.items.map(([value, count]) => (
+                            <option key={value} value={value}>
+                              {`${value.slice(g.group.length + LINK_SEP.length) || value} (${count})`}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))
+                    : c.flat.map(([value, count]) => (
+                        <option key={value} value={value}>
+                          {`${value} (${count})`}
+                        </option>
+                      ))}
+                </select>
+              );
+            })}
+
+            {active && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilters({ answers: {} });
+                  setShown(PAGE);
+                }}
+                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-sm text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink-800"
+              >
+                <X className="h-4 w-4" /> Clear
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {total > rows.length && (
+        <p className="mt-3 text-[13px] text-slate-500">
+          Showing the latest {rows.length.toLocaleString()} of {total.toLocaleString()} here. Exports include everyone.
+        </p>
+      )}
+
+      {matching.length > 0 ? (
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+          <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <thead className="bg-slate-50 text-left text-xs text-slate-500">
+              <tr>
+                <th className="px-4 py-3 font-medium">{nameLabel}</th>
+                <th className="px-4 py-3 font-medium">{emailLabel}</th>
+                <th className="px-4 py-3 font-medium">Ticket</th>
+                {columns.map((f) => (
+                  <th key={f.id} className="px-4 py-3 font-medium">
+                    {f.label}
+                  </th>
+                ))}
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Registered</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {matching.slice(0, shown).map((r) => (
+                <tr key={r.id} className="transition-colors hover:bg-slate-50">
+                  <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+                    <span className="flex items-center gap-2.5">
+                      {r.photoUrl ? (
+                        <img src={r.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                      ) : (
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500">
+                          {(r.name || "?").charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      {r.name || "—"}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">{r.email || "—"}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                    {r.ticketTitle}
+                    {r.ticketNumber && <span className="ml-2 font-mono text-[11px] text-slate-400">{r.ticketNumber}</span>}
+                  </td>
+                  {columns.map((f) => (
+                    <td key={f.id} title={r.answers[f.id]} className="max-w-[220px] truncate px-4 py-3 text-slate-600">
+                      {r.answers[f.id] || "—"}
+                    </td>
+                  ))}
+                  <td className="px-4 py-3">
+                    <span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLES[r.status] ?? ""}`}>
+                      {STATUS_LABELS[r.status] ?? r.status}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDateTime(new Date(r.createdAt))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {matching.length > shown && (
+            <div className="border-t border-slate-100 bg-white p-3 text-center">
+              <button
+                type="button"
+                onClick={() => setShown((n) => n + PAGE)}
+                className="rounded-[10px] px-4 py-2 text-sm font-medium text-violet-700 transition-colors hover:bg-violet-50"
+              >
+                Show {Math.min(PAGE, matching.length - shown)} more of {matching.length - shown}
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        total > 0 && (
+          <p className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+            No registrations match. Try a different search or clear the filters.
+          </p>
+        )
+      )}
+    </div>
+  );
+}

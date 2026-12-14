@@ -25,6 +25,8 @@ import { PublishButton } from "@/components/events/publish-button";
 import { DeleteButton } from "@/components/events/delete-button";
 import { PartnerApplicationsManager } from "@/components/partners/PartnerApplicationsManager";
 import { hasUnits, unitNoun } from "@/lib/partners";
+import { AttendeesTable } from "@/components/organizer/AttendeesTable";
+import { DASHBOARD_ATTENDEE_LIMIT, loadAttendees } from "@/lib/attendees-server";
 
 interface EventPageProps {
   params: Promise<{ id: string }>;
@@ -83,12 +85,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
   if (!event || event.organizerId !== user.id) notFound();
 
   const [attendees, attendeeCount, checkedIn] = await Promise.all([
-    prisma.ticket.findMany({
-      where: { ticketType: { section: { eventId: id } } },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-      include: { ticketType: { select: { title: true } }, registration_answers: true },
-    }),
+    loadAttendees(id, { limit: DASHBOARD_ATTENDEE_LIMIT }),
     prisma.ticket.count({ where: { ticketType: { section: { eventId: id } } } }),
     prisma.ticket.count({ where: { ticketType: { section: { eventId: id } }, status: "CHECKED_IN" } }),
   ]);
@@ -312,85 +309,15 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
 
           {/* Registrations */}
           <div className="mt-12">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-semibold text-slate-900">Registrations</h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  {attendeeCount === 0
-                    ? "No one has registered yet."
-                    : attendeeCount > attendees.length
-                    ? `Showing the latest ${attendees.length} of ${attendeeCount}. Export for the full list.`
-                    : `${attendeeCount} registration(s).`}
-                </p>
-              </div>
-              {attendeeCount > 0 && (
-                <a
-                  href={`/api/events/${event.id}/attendees`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <Download className="h-4 w-4" />
-                  Export CSV
-                </a>
-              )}
-            </div>
-
-            {attendees.length > 0 && (
-              <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
-                <table className="min-w-full divide-y divide-slate-200 text-sm">
-                  <thead className="bg-slate-50 text-left text-xs text-slate-500">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">{details.nameLabel}</th>
-                      <th className="px-4 py-3 font-medium">{details.emailLabel}</th>
-                      <th className="px-4 py-3 font-medium">Ticket</th>
-                      {shownFields.map((f) => (
-                        <th key={f.id} className="px-4 py-3 font-medium">
-                          {f.label}
-                        </th>
-                      ))}
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Registered</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
-                    {attendees.map((t) => {
-                      const answers = new Map(t.registration_answers.map((a) => [a.fieldId, a.value]));
-                      return (
-                        <tr key={t.id}>
-                          <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
-                            <span className="flex items-center gap-2.5">
-                              {t.photoUrl ? (
-                                <img src={t.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-                              ) : (
-                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500">
-                                  {(t.holderName || t.guestName || "?").charAt(0).toUpperCase()}
-                                </span>
-                              )}
-                              {t.holderName || t.guestName || "—"}
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-600">{t.guestEmail || "—"}</td>
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                            {t.ticketType.title}
-                            {t.ticketNumber && <span className="ml-2 font-mono text-[11px] text-slate-400">{t.ticketNumber}</span>}
-                          </td>
-                          {shownFields.map((f) => (
-                            <td key={f.id} className="max-w-[200px] truncate px-4 py-3 text-slate-600">
-                              {answers.get(f.id) || "—"}
-                            </td>
-                          ))}
-                          <td className="px-4 py-3">
-                            <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${TICKET_STATUS_STYLES[t.status] ?? ""}`}>
-                              {t.status.replace("_", " ")}
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDateTime(t.createdAt)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            <AttendeesTable
+              eventId={event.id}
+              rows={attendees.rows}
+              fields={attendees.fields}
+              ticketTypes={ticketTypes.map((t) => ({ id: t.id, title: t.title }))}
+              total={attendeeCount}
+              nameLabel={details.nameLabel}
+              emailLabel={details.emailLabel}
+            />
           </div>
         </div>
       </div>
