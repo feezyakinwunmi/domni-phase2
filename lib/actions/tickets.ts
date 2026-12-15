@@ -3,6 +3,7 @@
 import { randomUUID } from "crypto";
 import { customAlphabet, nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -10,6 +11,7 @@ import { calculateSaleFees, type SaleFees } from "@/lib/billing/fees";
 import { liveSubaccount, splitFor, splitMatches, type SplitParams } from "@/lib/paystack";
 import { isUuid, toUserMessage } from "@/lib/errors";
 import { isAlreadyRegistered, shouldEnforceOneRegistration } from "@/lib/registrations";
+import { sendOrderTicketEmail } from "@/lib/ticket-email";
 import {
   normalizeOptions,
   parseEventDetails,
@@ -324,6 +326,11 @@ export async function initializeTicketPurchase(input: PurchaseInput): Promise<Pu
         throw err;
       }
 
+      // Email the attendee a link to their tickets. after() runs it once the
+      // response has gone back, so a slow or failed email never delays or
+      // breaks the registration itself.
+      after(() => sendOrderTicketEmail(transaction.id, reference));
+
       revalidatePath(`/events/${event.slug}`);
       return { status: "issued", redirect: `/tickets/success?order=${encodeURIComponent(reference)}` };
     }
@@ -500,6 +507,11 @@ export async function verifyTicketPurchase(reference: string): Promise<VerifyRes
         })
         .catch((e) => console.error("[domnine] fee bookkeeping failed", e));
     }
+
+    // Email the buyer a link to their tickets, after the response has gone
+    // back. Only this call issued the tickets (the PENDING -> SUCCESSFUL claim
+    // above), so the email goes out once even if the webhook also fires.
+    after(() => sendOrderTicketEmail(transaction.id, reference));
 
     revalidatePath(`/events/${ticketType.section.event.slug}`);
     return { success: true, redirect: successRedirect };

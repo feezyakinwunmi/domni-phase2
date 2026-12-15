@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, Copy, Download, ExternalLink, FileSpreadsheet, Search, X } from "lucide-react";
+import { useMemo, useState, useTransition } from "react";
+import { Check, Copy, Download, ExternalLink, FileSpreadsheet, Loader2, Mail, Search, X } from "lucide-react";
+import { resendTicketEmail } from "@/lib/actions/ticket-email";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { LINK_SEP } from "@/lib/event-details";
@@ -41,8 +42,20 @@ function ticketPath(ticketId: string) {
   return `/tickets/success?id=${encodeURIComponent(ticketId)}`;
 }
 
-function TicketLinkActions({ ticketId }: { ticketId: string }) {
+function TicketLinkActions({ ticketId, hasEmail }: { ticketId: string; hasEmail: boolean }) {
   const [copied, setCopied] = useState(false);
+  const [sending, startSending] = useTransition();
+  const [mailNote, setMailNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Emails the attendee a link to their ticket (the address they registered with).
+  function resendEmail() {
+    setMailNote(null);
+    startSending(async () => {
+      const res = await resendTicketEmail(ticketId);
+      setMailNote(res.ok ? { ok: true, text: "Sent" } : { ok: false, text: res.error });
+      if (res.ok) setTimeout(() => setMailNote(null), 3000);
+    });
+  }
 
   async function copyLink() {
     // Full address (https://domnine.com/...), so it works when pasted anywhere.
@@ -77,6 +90,26 @@ function TicketLinkActions({ ticketId }: { ticketId: string }) {
         {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
         {copied ? "Copied" : "Copy link"}
       </button>
+      {hasEmail && (
+        <button
+          type="button"
+          onClick={resendEmail}
+          disabled={sending}
+          title={mailNote && !mailNote.ok ? mailNote.text : "Email this attendee a link to their ticket"}
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-60"
+        >
+          {sending ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : mailNote?.ok ? (
+            <Check className="h-3.5 w-3.5 text-emerald-600" />
+          ) : (
+            <Mail className="h-3.5 w-3.5" />
+          )}
+          {sending ? "Sending" : mailNote?.ok ? "Sent" : "Resend email"}
+        </button>
+      )}
+      {/* Failure reason (e.g. email not set up yet) shown beside the buttons. */}
+      {mailNote && !mailNote.ok && <span className="max-w-[220px] whitespace-normal text-[11px] text-red-600">{mailNote.text}</span>}
     </span>
   );
 }
@@ -307,7 +340,7 @@ export function AttendeesTable({
                   </td>
                   {/* Open or copy this attendee's own ticket page. */}
                   <td className="whitespace-nowrap px-2 py-2">
-                    <TicketLinkActions ticketId={r.id} />
+                    <TicketLinkActions ticketId={r.id} hasEmail={Boolean(r.email)} />
                   </td>
                   {columns.map((f) => (
                     <td key={f.id} title={r.answers[f.id]} className="max-w-[220px] truncate px-4 py-3 text-slate-600">
