@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { ArrowLeft, Building2, CalendarDays, Clock3, MapPin, Ticket } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { TicketModal } from "@/components/events/TicketModal";
+import { FindTicketForm } from "@/components/events/FindTicketForm";
+import { ticketEmailConfigured } from "@/lib/ticket-email";
 import { Navbar } from "@/components/landing/Navbar";
 import { EventCommentsSheet } from "@/components/events/EventCommentsSheet";
 import { EventTabs } from "@/components/events/EventTabs";
@@ -88,6 +90,11 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
     required: field.required ?? false,
     options: normalizeOptions(field.options),
   }));
+
+  // "Lost your ticket?" form: needs a Phone question (to show the ticket on
+  // screen) or ticket emails set up (to email it). Hidden if neither works.
+  const phoneField = event.registrationFields.find((f) => f.type === "phone");
+  const showFindTicket = Boolean(phoneField) || ticketEmailConfigured();
 
   const allTickets = event.sections.flatMap((s) => s.ticketTypes);
   const cheapest = allTickets.length ? Math.min(...allTickets.map((t) => t.priceKobo)) : null;
@@ -192,6 +199,14 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
         <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
           Tickets aren&apos;t on sale yet. Check back soon.
         </p>
+      )}
+      {showFindTicket && (
+        <FindTicketForm
+          eventId={event.id}
+          askPhone={Boolean(phoneField)}
+          phoneLabel={phoneField?.label || "Phone number"}
+          emailLabel={details.emailLabel}
+        />
       )}
     </div>
   );
