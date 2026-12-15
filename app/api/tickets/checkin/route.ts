@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireEventOwner } from "@/lib/auth";
-import { toUserMessage } from "@/lib/errors";
+import { isUuid, toUserMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 
 export type CheckinResponse = {
@@ -24,13 +24,22 @@ export async function POST(req: Request) {
     const qrCode = typeof body?.qrCode === "string" ? body.qrCode.trim() : "";
     const eventId = typeof body?.eventId === "string" ? body.eventId : "";
 
+    // `ticketId` is sent by the scanner's "Find by name or email" search,
+    // for attendees with nothing to scan. It goes through exactly the same
+    // checks below (right event, not void, not already checked in).
+    const ticketId = typeof body?.ticketId === "string" ? body.ticketId.trim() : "";
+
     const auth = await requireEventOwner(eventId);
     if (!auth.ok) return reply({ result: "error", message: auth.error }, 403);
-    if (!qrCode) return reply({ result: "invalid", message: "Empty code" }, 400);
+    if (!qrCode && !ticketId) return reply({ result: "invalid", message: "Empty code" }, 400);
+    if (ticketId && !isUuid(ticketId)) return reply({ result: "invalid", message: "Invalid ticket" }, 400);
 
-    // Accept either the QR payload or a typed ticket number (DMN-XXXXXXXX).
+    // Find the ticket by one of three things:
+    //   - the ticket id (picked from the name/email search),
+    //   - the QR payload (camera scan),
+    //   - a typed ticket number (DMN-XXXXXXXX).
     const ticket = await prisma.ticket.findFirst({
-      where: { OR: [{ qrCode }, { ticketNumber: qrCode.toUpperCase() }] },
+      where: ticketId ? { id: ticketId } : { OR: [{ qrCode }, { ticketNumber: qrCode.toUpperCase() }] },
       include: { ticketType: { select: { title: true, section: { select: { eventId: true } } } } },
     });
 

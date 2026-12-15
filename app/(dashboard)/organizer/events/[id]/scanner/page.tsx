@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { Scanner } from "@yudiel/react-qr-scanner";
 import { ArrowLeft, Keyboard } from "lucide-react";
 import type { CheckinResponse } from "@/app/api/tickets/checkin/route";
+import { AttendeeLookup } from "@/components/organizer/AttendeeLookup";
 
 const STYLES: Record<CheckinResponse["result"], string> = {
   admitted: "border-emerald-300 bg-emerald-50 text-emerald-800",
@@ -37,6 +38,38 @@ export default function ScannerPage() {
   const [cameraError, setCameraError] = useState<string | null>(null);
   const recent = useRef<{ code: string; at: number } | null>(null);
 
+  /**
+   * Sends one check-in to the server and updates the result panel,
+   * the "Admitted this session" count and the phone's vibration.
+   *
+   * `body` is either { qrCode } (camera scan or typed ticket number)
+   * or { ticketId } (picked from the name/email search below).
+   * Both go to the same route, with the same rules.
+   */
+  async function sendCheckin(body: { qrCode: string } | { ticketId: string }): Promise<CheckinResponse> {
+    let data: CheckinResponse;
+    try {
+      const res = await fetch("/api/tickets/checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, eventId }),
+      });
+      data = await res.json();
+    } catch {
+      data = { result: "error", message: "Network error — check your connection." };
+    }
+
+    setLast(data);
+    if (data.result === "admitted") {
+      setAdmitted((n) => n + 1);
+      navigator.vibrate?.(120);
+    } else {
+      navigator.vibrate?.([80, 60, 80]);
+    }
+    return data;
+  }
+
+  /** Camera scan or typed ticket number. */
   async function checkIn(code: string) {
     const value = code.trim();
     if (!value || busy) return;
@@ -46,21 +79,7 @@ export default function ScannerPage() {
 
     setBusy(true);
     try {
-      const res = await fetch("/api/tickets/checkin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ qrCode: value, eventId }),
-      });
-      const data: CheckinResponse = await res.json();
-      setLast(data);
-      if (data.result === "admitted") {
-        setAdmitted((n) => n + 1);
-        navigator.vibrate?.(120);
-      } else {
-        navigator.vibrate?.([80, 60, 80]);
-      }
-    } catch {
-      setLast({ result: "error", message: "Network error — check your connection." });
+      await sendCheckin({ qrCode: value });
     } finally {
       setBusy(false);
     }
@@ -139,6 +158,9 @@ export default function ScannerPage() {
           Check in
         </button>
       </form>
+
+      {/* For attendees with nothing to scan: find them by name or email. */}
+      <AttendeeLookup eventId={eventId} onCheckIn={(ticketId) => sendCheckin({ ticketId })} />
     </main>
   );
 }
