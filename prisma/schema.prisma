@@ -63,6 +63,8 @@ model Event {
   partnerApplications PartnerApplication[]
   votingCampaigns    VotingCampaign[]
   registrations      EventRegistration[]
+  alertJob           EventAlertJob?
+  alertDeliveries    AlertDelivery[]
 
   @@index([organizerId])
   @@index([status])
@@ -195,6 +197,117 @@ model EventRegistration {
 
   @@unique([eventId, email])
   @@map("event_registrations")
+}
+
+/// ==================================================================
+/// NEW-EVENT ALERTS
+///
+/// People opt in (on /alerts) to hear about new events in the cities and
+/// kinds of event they pick. When an organizer publishes an event that
+/// matches, each of them gets ONE email (and, once switched on, ONE
+/// WhatsApp message). Logic lives in lib/alerts/*.
+///
+/// Created by prisma/migrations/20261215090000_event_alerts. Until that
+/// SQL has been run in Supabase the feature stays switched off by itself
+/// (lib/alerts/tables.ts checks the tables exist).
+/// ==================================================================
+
+/// One person who asked for new-event alerts.
+model AlertSubscriber {
+  id String @id @default(uuid()) @db.Uuid
+
+  /// ALWAYS lowercased and trimmed. One subscription per email.
+  email String @unique
+
+  /// Optional WhatsApp number in international form, digits only
+  /// (e.g. "2348012345678"). Only used when whatsappOptIn is true.
+  whatsappNumber String?
+  whatsappOptIn  Boolean @default(false)
+
+  /// City keys they follow (see lib/alerts/options.ts). Empty = anywhere.
+  cities     String[] @default([])
+  /// Kind-of-event keys they follow. Empty = every kind.
+  categories String[] @default([])
+
+  /// PENDING      signed up, hasn't clicked the confirm link yet
+  /// ACTIVE       confirmed, gets alerts
+  /// UNSUBSCRIBED clicked unsubscribe, gets nothing
+  status String @default("PENDING")
+
+  /// Secret used in confirm / manage / unsubscribe links. Never shown
+  /// anywhere except inside the emails sent to this address.
+  token String @unique
+
+  /// Proof of consent: the exact sentence they agreed to, and when.
+  consentText    String
+  consentAt      DateTime  @default(now())
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+
+  /// When we last sent a confirm/manage email, so the public form can't
+  /// be used to flood someone's inbox.
+  lastLinkEmailAt DateTime?
+
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  deliveries AlertDelivery[]
+
+  @@index([status])
+  @@map("alert_subscribers")
+}
+
+/// One "announce this event" job, created the FIRST time an event is
+/// published. The UNIQUE eventId means an event is announced at most once,
+/// even if it is unpublished and published again.
+model EventAlertJob {
+  id      String @id @default(uuid()) @db.Uuid
+  eventId String @unique @db.Uuid
+
+  /// PENDING → SENDING → DONE   (or SKIPPED when the event no longer
+  /// qualifies, e.g. it was unpublished before the job ran)
+  status String @default("PENDING")
+
+  /// Last subscriber id handled, so a job that runs out of time picks up
+  /// exactly where it stopped.
+  cursor String? @db.Uuid
+
+  /// Only one worker at a time may run a job; others see the lock and leave.
+  lockedUntil DateTime?
+
+  sentCount   Int     @default(0)
+  failedCount Int     @default(0)
+  note        String?
+
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("event_alert_jobs")
+}
+
+/// One alert to one person about one event on one channel. The UNIQUE
+/// index is the real "never send twice" guard: a second worker can't
+/// insert the same row, so it can't send the same message again.
+model AlertDelivery {
+  id           String    @id @default(uuid()) @db.Uuid
+  eventId      String    @db.Uuid
+  subscriberId String    @db.Uuid
+  /// EMAIL | WHATSAPP
+  channel      String
+  /// QUEUED | SENT | FAILED
+  status       String    @default("QUEUED")
+  error        String?
+  createdAt    DateTime  @default(now())
+  sentAt       DateTime?
+
+  event      Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  subscriber AlertSubscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, subscriberId, channel])
+  @@index([subscriberId])
+  @@map("alert_deliveries")
 }
 
 model VotingCampaign {

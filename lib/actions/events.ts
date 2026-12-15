@@ -8,6 +8,7 @@ import { getCurrentUser, requireEventOwner } from "@/lib/auth";
 import { formatZodIssue, toUserMessage, type ActionResult } from "@/lib/errors";
 import { releaseOrphanedRegistrations } from "@/lib/registrations";
 import { isRetiredField, RETIRED_FIELD_TYPE } from "@/lib/event-details";
+import { announceNewlyPublishedEvent } from "@/lib/alerts/sender";
 
 // Generous limits: the Supabase pooler adds a round trip per statement and an
 // event with many sections/fields can take a few seconds to write.
@@ -378,6 +379,11 @@ export async function setEventStatus(
     }
 
     const event = await prisma.event.update({ where: { id: eventId }, data: { status }, select: { slug: true } });
+
+    // NEW-EVENT ALERTS: the first time an event goes live, email the people
+    // who follow its city and kind of event. Runs after this response, and
+    // can never stop the publish (see lib/alerts/sender.ts).
+    if (status === "PUBLISHED") await announceNewlyPublishedEvent(eventId);
 
     revalidatePath("/dashboard");
     revalidatePath("/events");

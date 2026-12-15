@@ -46,6 +46,20 @@ export const eventDetailsSchema = z.object({
   /** Optional line that floats under the title, e.g. "The biggest party of the year". */
   heroTagline: z.string().trim().max(80).default(""),
   extras: z.array(eventExtraSchema).max(20).default([]),
+  /**
+   * NEW-EVENT ALERTS (see lib/alerts/*).
+   * City the event happens in, e.g. "Lagos", or "Online". Empty = not set;
+   * the alert code then tries to spot a known city in the venue text.
+   */
+  city: z.string().trim().max(60).default(""),
+  /** Kind of event, e.g. "Music & concerts". Empty = not set. */
+  category: z.string().trim().max(60).default(""),
+  /**
+   * When the event is published for the first time, email the people who
+   * follow its city and kind of event. On by default; organizers switch it
+   * off for private or internal events.
+   */
+  announceToSubscribers: z.boolean().default(true),
 });
 
 export type EventDetails = z.infer<typeof eventDetailsSchema>;
@@ -63,6 +77,9 @@ export const DEFAULT_EVENT_DETAILS: EventDetails = {
   heroEffect: "float",
   heroTagline: "",
   extras: [],
+  city: "",
+  category: "",
+  announceToSubscribers: true,
 };
 
 /** Never throws — bad/missing JSON falls back to defaults. */

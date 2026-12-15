@@ -7,6 +7,7 @@ const columns = [
     links: [
       { label: "Browse events", href: "/events" },
       { label: "Find my tickets", href: "/login" },
+      { label: "Event alerts", href: "/alerts" },
     ],
   },
   {

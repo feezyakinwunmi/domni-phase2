@@ -9,6 +9,7 @@ import { EventCard } from "@/components/events/EventCard";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { cn } from "@/lib/utils";
+import { AlertsCta } from "@/components/alerts/AlertsCta";
 
 export const metadata: Metadata = {
   title: "Events — DOMN9",
@@ -303,6 +304,9 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
             )}
           </nav>
         )}
+
+        {/* New-event alerts sign-up (see app/alerts). */}
+        <AlertsCta className="mt-12" />
       </div>
 
       <Footer />

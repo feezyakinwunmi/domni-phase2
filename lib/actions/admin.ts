@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getAdmin } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/server";
 import { isUuid, toUserMessage, type ActionResult } from "@/lib/errors";
+import { announceNewlyPublishedEvent } from "@/lib/alerts/sender";
 
 async function guard(targetId?: string) {
   const admin = await getAdmin();
@@ -87,6 +88,9 @@ export async function adminSetEventStatus(
     if (!g.ok) return g;
     const event = await prisma.event.update({ where: { id: eventId }, data: { status }, select: { slug: true } });
     log(g.admin.email, "event-status", { eventId, status });
+    // Publishing on the organizer's behalf announces the event too, once
+    // (an event that was already announced is never announced again).
+    if (status === "PUBLISHED") await announceNewlyPublishedEvent(eventId);
     revalidatePath("/admin/events");
     revalidatePath("/events");
     revalidatePath(`/events/${event.slug}`);

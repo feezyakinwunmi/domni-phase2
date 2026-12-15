@@ -7,6 +7,8 @@ import { AlertCircle, ImagePlus, Loader2, Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { CreatableSelect } from "@/components/ui/creatable-select";
+import { CATEGORY_PRESETS, CITY_PRESETS } from "@/lib/alerts/options";
 import { SectionEditor, emptyTicketType, type SectionDraft } from "./SectionEditor";
 import { confirmRemoveSold } from "./TicketTypeEditor";
 import { RegistrationFormBuilder, type RegistrationFieldDraft } from "./RegistrationFormBuilder";
@@ -476,6 +478,54 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
               placeholder="e.g. The biggest night of the year"
               onChange={(e) => setDetails((d) => ({ ...d, heroTagline: e.target.value }))}
             />
+          </div>
+
+          {/* ------------------------------------------------------------
+              NEW-EVENT ALERTS. City + kind decide who gets emailed when
+              this event is first published (see lib/alerts/sender.ts).
+              ------------------------------------------------------------ */}
+          <div className="sm:col-span-2 rounded-xl border border-violet-100 bg-violet-50/40 p-4">
+            <p className="text-sm font-medium text-ink-800">Tell people who follow events like this</p>
+            <p className="mt-0.5 text-[13px] text-slate-500">
+              People who signed up for alerts in this city or for this kind of event get one email when you publish.
+            </p>
+
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label>City</Label>
+                <CreatableSelect
+                  value={details.city}
+                  onChange={(city) => setDetails((d) => ({ ...d, city }))}
+                  options={CITY_PRESETS}
+                  placeholder="Pick or type a city"
+                />
+              </div>
+              <div>
+                <Label>Kind of event</Label>
+                <CreatableSelect
+                  value={details.category}
+                  onChange={(category) => setDetails((d) => ({ ...d, category }))}
+                  options={CATEGORY_PRESETS}
+                  placeholder="Pick or type a kind"
+                />
+              </div>
+            </div>
+
+            <label className="mt-3 flex cursor-pointer items-start justify-between gap-4">
+              <span className="text-[13px] text-slate-600">
+                Email alert subscribers when this event is published. Switch off for private or internal events.
+              </span>
+              <span className="relative mt-0.5 inline-flex shrink-0">
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={details.announceToSubscribers}
+                  onChange={(e) => setDetails((d) => ({ ...d, announceToSubscribers: e.target.checked }))}
+                />
+                <span className="h-6 w-10 rounded-full bg-slate-200 transition-colors peer-checked:bg-violet-500 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2" />
+                <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4" />
+              </span>
+            </label>
           </div>
         </div>
 
