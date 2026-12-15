@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, FileSpreadsheet, Search, X } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, FileSpreadsheet, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { LINK_SEP } from "@/lib/event-details";
@@ -27,6 +27,59 @@ const STATUS_STYLES: Record<string, string> = {
 
 const selectClass =
   "h-10 min-w-0 rounded-[10px] border border-slate-200 bg-white px-3 text-sm text-ink-800 transition-colors hover:border-slate-300 focus:border-violet-400";
+
+/* ------------------------------------------------------------------------
+ * View / copy an attendee's ticket
+ *
+ * Every ticket already has its own page: /tickets/success?id=<ticket id>.
+ * It shows the full ticket with its QR code, and the attendee can save or
+ * download it from there. These two buttons let the organizer open that
+ * page, or copy its link to send by WhatsApp, SMS or email, e.g. when
+ * someone closed the ticket page without saving it.
+ * ---------------------------------------------------------------------- */
+function ticketPath(ticketId: string) {
+  return `/tickets/success?id=${encodeURIComponent(ticketId)}`;
+}
+
+function TicketLinkActions({ ticketId }: { ticketId: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copyLink() {
+    // Full address (https://domnine.com/...), so it works when pasted anywhere.
+    const url = `${window.location.origin}${ticketPath(ticketId)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Clipboard blocked (old browser / no permission): let them copy by hand.
+      window.prompt("Copy this ticket link:", url);
+      return;
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <span className="inline-flex items-center gap-1">
+      <a
+        href={ticketPath(ticketId)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-violet-700 transition-colors hover:bg-violet-50"
+      >
+        <ExternalLink className="h-3.5 w-3.5" />
+        View ticket
+      </a>
+      <button
+        type="button"
+        onClick={copyLink}
+        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
+      >
+        {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied ? "Copied" : "Copy link"}
+      </button>
+    </span>
+  );
+}
 
 /** Filter choices for one field, built from the answers people actually gave. */
 function choicesFor(field: AttendeeFieldMeta, rows: AttendeeRow[]) {
@@ -222,6 +275,7 @@ export function AttendeesTable({
                 <th className="px-4 py-3 font-medium">{nameLabel}</th>
                 <th className="px-4 py-3 font-medium">{emailLabel}</th>
                 <th className="px-4 py-3 font-medium">Ticket</th>
+                <th className="px-4 py-3 font-medium">Ticket link</th>
                 {columns.map((f) => (
                   <th key={f.id} className="px-4 py-3 font-medium">
                     {f.label}
@@ -250,6 +304,10 @@ export function AttendeesTable({
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                     {r.ticketTitle}
                     {r.ticketNumber && <span className="ml-2 font-mono text-[11px] text-slate-400">{r.ticketNumber}</span>}
+                  </td>
+                  {/* Open or copy this attendee's own ticket page. */}
+                  <td className="whitespace-nowrap px-2 py-2">
+                    <TicketLinkActions ticketId={r.id} />
                   </td>
                   {columns.map((f) => (
                     <td key={f.id} title={r.answers[f.id]} className="max-w-[220px] truncate px-4 py-3 text-slate-600">
