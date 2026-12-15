@@ -169,13 +169,89 @@ export function groupLinkedOptions(options: string[]) {
   return groups;
 }
 
-/** A group named "Other" lets people type their own answer instead of picking one. */
+/**
+ * A group named "Other" lets people type their own answer instead of picking one.
+ *
+ * Two ways an organizer can set it up:
+ *
+ *   1. ONE "Other" line (the original behaviour), e.g.
+ *        Other / My parish isn't listed
+ *      Picking "Other" in the first dropdown swaps the second dropdown for a
+ *      text box straight away.
+ *
+ *   2. SEVERAL "Other" lines, e.g.
+ *        Other / The Praise Parish
+ *        Other / Freedom's Ark
+ *        Other / My parish isn't listed
+ *      Picking "Other" shows those parishes in the second dropdown. The line
+ *      that says "not listed" (see isTypeOwnLabel) becomes the choice that
+ *      opens the text box. If no line says that, the form adds one itself,
+ *      so people can always type their own.
+ *
+ * Either way the stored answer is "Other / <what they picked or typed>".
+ */
 export const LINK_OTHER = "Other";
 
+/** The second-dropdown choice that opens the text box, when the form has to add it. */
+export const LINK_TYPE_OWN_DEFAULT = "Not listed, I'll type it";
+
+/** "My parish isn't listed", "Not listed", "Type my own"… → the type-your-own choice. */
+export function isTypeOwnLabel(label: string) {
+  return /\b(isn[’']?t|not)\s+listed\b|\btype\b/i.test(label);
+}
+
+/**
+ * Splits the "Other" group into the parishes people can pick and the label of
+ * the choice that opens the text box. `null` when the event has no "Other" group.
+ */
+export function linkedOtherSetup(options: string[]) {
+  const other = groupLinkedOptions(options).find((g) => g.group === LINK_OTHER);
+  if (!other) return null;
+
+  // Original single-line setup: no picks, go straight to the text box.
+  if (other.items.length === 1) return { picks: [], typeOwnLabel: other.items[0].label, singleLine: true };
+
+  const typeOwn = other.items.find((i) => isTypeOwnLabel(i.label));
+  return {
+    picks: other.items.filter((i) => i !== typeOwn),
+    typeOwnLabel: typeOwn?.label ?? LINK_TYPE_OWN_DEFAULT,
+    singleLine: false,
+  };
+}
+
+/**
+ * For an answer in the "Other" group, the text after "Other / ".
+ * `null` when the answer isn't in the "Other" group (or the event has none).
+ * A picked parish like "Other / Freedom's Ark" also returns its text, which
+ * is fine: the validator treats any non-empty "Other" answer as valid.
+ */
 export function linkedOtherText(options: string[], value: string) {
   const prefix = `${LINK_OTHER}${LINK_SEP}`;
   if (!value.startsWith(prefix) || !options.some((o) => o.startsWith(prefix))) return null;
   return value.slice(prefix.length);
+}
+
+// ---------------------------------------------------------------------------
+// Removed ("retired") form fields
+// ---------------------------------------------------------------------------
+
+/**
+ * When an organizer removes a question that people have ALREADY answered,
+ * we don't delete it (deleting would cascade and erase those answers).
+ * Instead its `fieldType` column is set to this value: the question leaves
+ * the public form and the form builder, but the answers stay and still show
+ * in the attendee list and exports.
+ *
+ * `type` keeps the original kind ("radio", "text"…) so answers still render
+ * the same way. Questions nobody answered yet are deleted as before.
+ */
+export const RETIRED_FIELD_TYPE = "retired";
+
+/** Prisma `where` for the questions that are still on the form. */
+export const ACTIVE_FIELD_WHERE = { NOT: { fieldType: RETIRED_FIELD_TYPE } };
+
+export function isRetiredField(field: { fieldType?: string | null }) {
+  return field.fieldType === RETIRED_FIELD_TYPE;
 }
 
 export function linkedLevelNames(placeholder?: string | null): [string, string] {

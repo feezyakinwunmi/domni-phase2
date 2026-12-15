@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { AttendeeFieldMeta, AttendeeRow } from "@/lib/attendees";
+import { isRetiredField } from "@/lib/event-details";
 
 /** Most rows the dashboard loads at once; exports always include everyone. */
 export const DASHBOARD_ATTENDEE_LIMIT = 5000;
@@ -9,7 +10,7 @@ export async function loadAttendees(eventId: string, opts: { limit?: number } = 
     prisma.registrationField.findMany({
       where: { eventId },
       orderBy: { sortOrder: "asc" },
-      select: { id: true, label: true, type: true, options: true },
+      select: { id: true, label: true, type: true, options: true, fieldType: true },
     }),
     prisma.ticket.findMany({
       where: { ticketType: { section: { eventId } } },
@@ -34,6 +35,12 @@ export async function loadAttendees(eventId: string, opts: { limit?: number } = 
     answers: Object.fromEntries(t.registration_answers.filter((a) => a.value).map((a) => [a.fieldId, a.value as string])),
   }));
 
-  const meta: AttendeeFieldMeta[] = fields.map((f) => ({ id: f.id, label: f.label, type: f.type }));
+  // Retired questions (removed from the form after people answered them)
+  // still get a column, so those answers stay visible and in exports.
+  const meta: AttendeeFieldMeta[] = fields.map((f) => ({
+    id: f.id,
+    label: isRetiredField(f) ? `${f.label} (removed question)` : f.label,
+    type: f.type,
+  }));
   return { rows, fields: meta };
 }

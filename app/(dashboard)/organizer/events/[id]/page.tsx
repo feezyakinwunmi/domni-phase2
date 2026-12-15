@@ -19,7 +19,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { isUuid } from "@/lib/errors";
 import { formatDateTime, formatNaira } from "@/lib/format";
-import { isUnlimitedQuantity, parseEventDetails, totalCapacity } from "@/lib/event-details";
+import { ACTIVE_FIELD_WHERE, isUnlimitedQuantity, parseEventDetails, totalCapacity } from "@/lib/event-details";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PublishButton } from "@/components/events/publish-button";
 import { DeleteButton } from "@/components/events/delete-button";
@@ -76,7 +76,8 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
         orderBy: { sortOrder: "asc" },
         include: { ticketTypes: { orderBy: { createdAt: "asc" } } },
       },
-      registrationFields: { orderBy: { sortOrder: "asc" } },
+      // Only questions still on the form; retired ones keep their answers but never show here.
+      registrationFields: { where: ACTIVE_FIELD_WHERE, orderBy: { sortOrder: "asc" } },
       partnerPackages: { orderBy: { sortOrder: "asc" } },
       partnerApplications: { orderBy: { createdAt: "desc" }, include: { package: true } },
     },

@@ -12,7 +12,7 @@ import { EventTabs } from "@/components/events/EventTabs";
 import { EventHero } from "@/components/events/EventHero";
 import { PartnerPackagesSection } from "@/components/partners/PartnerPackagesSection";
 import { formatDate, formatNaira, formatTime } from "@/lib/format";
-import { isUnlimitedQuantity, normalizeOptions, parseEventDetails } from "@/lib/event-details";
+import { ACTIVE_FIELD_WHERE, isUnlimitedQuantity, normalizeOptions, parseEventDetails } from "@/lib/event-details";
 
 interface EventDetailsPageProps {
   params: Promise<{ slug: string }>;
@@ -22,7 +22,8 @@ function getEvent(slug: string) {
   return prisma.event.findFirst({
     where: { slug, status: "PUBLISHED" },
     include: {
-      registrationFields: { orderBy: { sortOrder: "asc" } },
+      // Only questions still on the form; retired ones keep their answers but never show here.
+      registrationFields: { where: ACTIVE_FIELD_WHERE, orderBy: { sortOrder: "asc" } },
       organizer: { select: { createdAt: true } },
       _count: { select: { event_comments: true } },
       partnerPackages: { orderBy: { sortOrder: "asc" } },

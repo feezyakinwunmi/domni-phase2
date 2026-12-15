@@ -13,6 +13,7 @@ import { isUuid, toUserMessage } from "@/lib/errors";
 import { isAlreadyRegistered, shouldEnforceOneRegistration } from "@/lib/registrations";
 import { sendOrderTicketEmail } from "@/lib/ticket-email";
 import {
+  ACTIVE_FIELD_WHERE,
   normalizeOptions,
   parseEventDetails,
   photoFromAnswers,
@@ -75,7 +76,8 @@ function loadTicketType(ticketTypeId: string) {
         include: {
           event: {
             include: {
-              registrationFields: { orderBy: { sortOrder: "asc" } },
+              // Only questions still on the form; retired ones keep their answers but never show here.
+      registrationFields: { where: ACTIVE_FIELD_WHERE, orderBy: { sortOrder: "asc" } },
               organizer: { select: { createdAt: true, paystackSubaccountCode: true } },
             },
           },

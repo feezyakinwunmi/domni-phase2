@@ -3,7 +3,15 @@
 import { cn } from "@/lib/utils";
 import { PhotoField } from "./PhotoField";
 import { useState } from "react";
-import { groupLinkedOptions, LINK_OTHER, LINK_SEP, linkedLevelNames, linkedOtherText, type RegistrationFieldDef } from "@/lib/event-details";
+import {
+  groupLinkedOptions,
+  LINK_OTHER,
+  LINK_SEP,
+  linkedLevelNames,
+  linkedOtherSetup,
+  linkedOtherText,
+  type RegistrationFieldDef,
+} from "@/lib/event-details";
 
 const inputClass =
   "h-11 w-full rounded-[10px] border border-slate-200 bg-white px-3.5 text-sm text-ink-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10";
@@ -254,7 +262,15 @@ export function RegistrationFields({
   );
 }
 
-/** Two dropdowns: pick a group (e.g. zone), then one of its options (e.g. parish). */
+/**
+ * Two dropdowns: pick a group (e.g. zone), then one of its options (e.g. parish).
+ *
+ * The "Other" group is special (see linkedOtherSetup in lib/event-details):
+ *   - with ONE "Other" line, picking Other shows a text box straight away;
+ *   - with SEVERAL, picking Other shows those options in the second dropdown,
+ *     plus a "not listed" choice that swaps the dropdown for a text box.
+ * Every "Other" answer is stored as "Other / <picked or typed text>".
+ */
 function LinkedSelect({
   id,
   field,
@@ -272,16 +288,36 @@ function LinkedSelect({
 }) {
   const groups = groupLinkedOptions(field.options);
   const [first, second] = linkedLevelNames(field.placeholder);
+  const other = linkedOtherSetup(field.options);
   const otherText = linkedOtherText(field.options, value);
+
+  // Is the current answer one of the listed "Other" picks (e.g. Freedom's Ark)?
+  const isOtherPick = otherText !== null && !!other?.picks.some((p) => p.value === value);
+
+  // Which group the current answer belongs to ("" when nothing picked yet).
   const fromValue =
     otherText !== null ? LINK_OTHER : groups.find((g) => g.items.some((i) => i.value === value))?.group ?? "";
   const [group, setGroup] = useState(fromValue);
   const picked = fromValue || group;
   const current = groups.find((g) => g.group === picked);
-  const typing = picked === LINK_OTHER;
+
+  // "Type my own" mode inside the Other group. Starts on when the saved answer
+  // is typed text (not a listed pick), and stays on while they type, so the
+  // box doesn't jump back to the dropdown if the text happens to match a pick.
+  const [typingOwn, setTypingOwn] = useState(otherText !== null && !isOtherPick);
+
+  const inOther = picked === LINK_OTHER && !!other;
+  // Single-line setup: Other always means "type it". Multi-line: only after
+  // they choose the "not listed" option.
+  const typing = inOther && (other!.singleLine || typingOwn);
+
+  // Sentinel value for the "not listed" choice in the second dropdown. It is
+  // never saved: choosing it clears the answer and opens the text box.
+  const TYPE_OWN = "__type_own__";
 
   return (
     <div className="grid gap-2 sm:grid-cols-2">
+      {/* First dropdown: the group (zone). */}
       <select
         id={id}
         aria-label={first}
@@ -290,6 +326,7 @@ function LinkedSelect({
         value={picked}
         onChange={(e) => {
           setGroup(e.target.value);
+          setTypingOwn(false);
           onChange(""); // a new group clears the old pick
         }}
       >
@@ -300,33 +337,75 @@ function LinkedSelect({
           </option>
         ))}
       </select>
+
       {typing ? (
-        <input
+        /* Text box: they type their own answer. */
+        <div className="flex gap-2">
+          <input
+            aria-label={second}
+            aria-invalid={invalid}
+            className={className}
+            value={otherText ?? ""}
+            maxLength={120}
+            autoFocus
+            placeholder={`Type your ${second.toLowerCase()}`}
+            onChange={(e) => onChange(e.target.value ? `${LINK_OTHER}${LINK_SEP}${e.target.value}` : "")}
+          />
+          {/* Multi-line setup only: a way back to the list of picks. */}
+          {!other!.singleLine && (
+            <button
+              type="button"
+              className="shrink-0 rounded-[10px] border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:border-slate-300"
+              onClick={() => {
+                setTypingOwn(false);
+                onChange("");
+              }}
+            >
+              List
+            </button>
+          )}
+        </div>
+      ) : inOther ? (
+        /* Second dropdown for "Other": its listed picks + "not listed". */
+        <select
           aria-label={second}
           aria-invalid={invalid}
           className={className}
-          value={otherText ?? ""}
-          maxLength={120}
-          autoFocus
-          placeholder={`Type your ${second.toLowerCase()}`}
-          onChange={(e) => onChange(e.target.value ? `${LINK_OTHER}${LINK_SEP}${e.target.value}` : "")}
-        />
+          value={isOtherPick ? value : ""}
+          onChange={(e) => {
+            if (e.target.value === TYPE_OWN) {
+              setTypingOwn(true);
+              onChange("");
+            } else {
+              onChange(e.target.value);
+            }
+          }}
+        >
+          <option value="">{`Select ${second.toLowerCase()}…`}</option>
+          {other!.picks.map((i) => (
+            <option key={i.value} value={i.value}>
+              {i.label}
+            </option>
+          ))}
+          <option value={TYPE_OWN}>{other!.typeOwnLabel}</option>
+        </select>
       ) : (
-      <select
-        aria-label={second}
-        aria-invalid={invalid}
-        className={className}
-        value={value}
-        disabled={!current}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">{current ? `Select ${second.toLowerCase()}…` : `Choose a ${first.toLowerCase()} first`}</option>
-        {current?.items.map((i) => (
-          <option key={i.value} value={i.value}>
-            {i.label}
-          </option>
-        ))}
-      </select>
+        /* Second dropdown for every other group. */
+        <select
+          aria-label={second}
+          aria-invalid={invalid}
+          className={className}
+          value={value}
+          disabled={!current}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          <option value="">{current ? `Select ${second.toLowerCase()}…` : `Choose a ${first.toLowerCase()} first`}</option>
+          {current?.items.map((i) => (
+            <option key={i.value} value={i.value}>
+              {i.label}
+            </option>
+          ))}
+        </select>
       )}
     </div>
   );

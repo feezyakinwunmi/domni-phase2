@@ -75,7 +75,8 @@ function LinkedOptionsEditor({ options, onChange }: { options: string[]; onChang
       />
       <p className="mt-1 text-xs text-slate-500">
         One per line: the first dropdown&apos;s choice, a slash, then the second&apos;s. Add a line starting
-        with &ldquo;Other /&rdquo; to let people type their own answer.{" "}
+        with &ldquo;Other /&rdquo; to let people type their own answer. Add several &ldquo;Other /&rdquo; lines
+        to offer those choices first, with a &ldquo;not listed&rdquo; option for typing.{" "}
         {groups.length > 0 && `${groups.length} group${groups.length === 1 ? "" : "s"}, ${options.length} options.`}
       </p>
     </div>

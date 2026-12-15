@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser, requireEventOwner } from "@/lib/auth";
 import { formatZodIssue, toUserMessage, type ActionResult } from "@/lib/errors";
 import { releaseOrphanedRegistrations } from "@/lib/registrations";
+import { isRetiredField, RETIRED_FIELD_TYPE } from "@/lib/event-details";
 
 // Generous limits: the Supabase pooler adds a round trip per statement and an
 // event with many sections/fields can take a few seconds to write.
@@ -195,7 +196,9 @@ export async function updateEvent(
       where: { id: eventId },
       select: {
         sections: { select: { id: true, ticketTypes: { select: { id: true, title: true, quantitySold: true } } } },
-        registrationFields: { select: { id: true } },
+        // fieldType tells us which questions were already retired; the answer
+        // count tells us which removed questions must be kept (see below).
+        registrationFields: { select: { id: true, fieldType: true, _count: { select: { registration_answers: true } } } },
         partnerPackages: {
           select: {
             id: true,
@@ -256,8 +259,28 @@ export async function updateEvent(
       await tx.event.update({ where: { id: eventId }, data: eventData(checked.data) });
 
       // --- registration fields
-      const keepFieldIds = registrationFields.map((f) => f.id).filter((id): id is string => !!id && existingFieldIds.has(id));
-      await tx.registrationField.deleteMany({ where: { eventId, id: { notIn: keepFieldIds } } });
+      const keepFieldIds = new Set(
+        registrationFields.map((f) => f.id).filter((id): id is string => !!id && existingFieldIds.has(id))
+      );
+
+      // Questions the organizer took off the form. Deleting one would also
+      // delete everyone's answers to it (the answers table cascades), so a
+      // question that HAS answers is only retired: hidden from the form and
+      // the builder, answers kept for the attendee list. Unanswered ones are
+      // deleted as before. Already-retired questions never reach the builder,
+      // so they're never in `keepFieldIds`; leave them exactly as they are.
+      const removed = existing.registrationFields.filter((f) => !keepFieldIds.has(f.id) && !isRetiredField(f));
+      const retireIds = removed.filter((f) => f._count.registration_answers > 0).map((f) => f.id);
+      const deleteIds = removed.filter((f) => f._count.registration_answers === 0).map((f) => f.id);
+
+      if (deleteIds.length) await tx.registrationField.deleteMany({ where: { eventId, id: { in: deleteIds } } });
+      if (retireIds.length) {
+        await tx.registrationField.updateMany({
+          where: { eventId, id: { in: retireIds } },
+          // sortOrder 10000+ keeps retired answers after the live questions in exports.
+          data: { fieldType: RETIRED_FIELD_TYPE, required: false, sortOrder: 10_000, updatedAt: new Date() },
+        });
+      }
 
       for (const [index, field] of registrationFields.entries()) {
         if (field.id && existingFieldIds.has(field.id)) {

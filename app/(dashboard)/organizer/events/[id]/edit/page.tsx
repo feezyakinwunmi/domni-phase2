@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { isUuid } from "@/lib/errors";
 import { getTicketTemplates } from "@/lib/templates";
+import { ACTIVE_FIELD_WHERE } from "@/lib/event-details";
 import { EventForm } from "@/components/organizer/EventForm";
 
 interface EditEventPageProps {
@@ -26,7 +27,8 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
           orderBy: { sortOrder: "asc" },
           include: { ticketTypes: { orderBy: { createdAt: "asc" } } },
         },
-        registrationFields: { orderBy: { sortOrder: "asc" } },
+        // Only questions still on the form; retired ones keep their answers but never show here.
+      registrationFields: { where: ACTIVE_FIELD_WHERE, orderBy: { sortOrder: "asc" } },
         partnerPackages: { orderBy: { sortOrder: "asc" } },
       },
     }),
