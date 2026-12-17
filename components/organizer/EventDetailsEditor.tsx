@@ -40,7 +40,7 @@ function LabeledRow({
   valuePlaceholder: string;
 }) {
   return (
-    <div className="grid flex-1 gap-2 sm:grid-cols-[180px_1fr]">
+    <div className="grid grid-cols-1 flex-1 gap-2 sm:grid-cols-[180px_1fr]">
       <CreatableSelect value={label} onChange={onLabelChange} options={presets} placeholder="Label" />
       <Input value={value} onChange={(e) => onValueChange(e.target.value)} placeholder={valuePlaceholder} />
     </div>

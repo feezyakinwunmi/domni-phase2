@@ -33,12 +33,14 @@ export function DeleteButton({ eventId }: DeleteButtonProps) {
   }
 
   return (
-    <div className="flex flex-col items-end">
-      <Button type="button" variant="secondary" onClick={() => setOpen(true)} className="gap-2 hover:border-red-300 hover:text-red-600">
+    // Full width on phones (the parent lays the event actions out as a two-column grid there),
+    // back to a normal right-aligned button from the sm breakpoint up.
+    <div className="flex flex-col items-stretch sm:items-end">
+      <Button type="button" variant="secondary" onClick={() => setOpen(true)} className="w-full gap-2 hover:border-red-300 hover:text-red-600 sm:w-auto">
         <Trash2 className="h-4 w-4" />
         Delete
       </Button>
-      {error && <p className="mt-1 max-w-xs text-right text-xs text-red-500">{error}</p>}
+      {error && <p className="mt-1 max-w-xs text-xs text-red-500 sm:text-right">{error}</p>}
 
       <ConfirmDialog
         open={open}

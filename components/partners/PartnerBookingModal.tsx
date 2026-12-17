@@ -231,7 +231,7 @@ export function PartnerBookingModal({ pkg, onClose }: { pkg: BookablePackage; on
               </Field>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Company / brand" required error={fieldErrors.companyName} className="sm:col-span-2">
                 <input className={inputClass} value={form.companyName} onChange={set("companyName")} autoComplete="organization" />
               </Field>

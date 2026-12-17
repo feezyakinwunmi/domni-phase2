@@ -26,8 +26,9 @@ const STATUS_STYLES: Record<string, string> = {
   VOID: "bg-red-100 text-red-700",
 };
 
+// Filter dropdowns fill the row on phones (one per line, easy to tap) and size to their text from sm up.
 const selectClass =
-  "h-10 min-w-0 rounded-[10px] border border-slate-200 bg-white px-3 text-sm text-ink-800 transition-colors hover:border-slate-300 focus:border-violet-400";
+  "h-10 w-full min-w-0 rounded-[10px] border border-slate-200 bg-white px-3 text-sm text-ink-800 transition-colors hover:border-slate-300 focus:border-violet-400 sm:w-auto";
 
 /* ------------------------------------------------------------------------
  * View / copy an attendee's ticket
@@ -72,7 +73,8 @@ function TicketLinkActions({ ticketId, hasEmail }: { ticketId: string; hasEmail:
   }
 
   return (
-    <span className="inline-flex items-center gap-1">
+    // flex-wrap: in the phone card layout the three buttons can drop onto a second line if needed.
+    <span className="inline-flex flex-wrap items-center gap-1">
       <a
         href={ticketPath(ticketId)}
         target="_blank"
@@ -111,6 +113,70 @@ function TicketLinkActions({ ticketId, hasEmail }: { ticketId: string; hasEmail:
       {/* Failure reason (e.g. email not set up yet) shown beside the buttons. */}
       {mailNote && !mailNote.ok && <span className="max-w-[220px] whitespace-normal text-[11px] text-red-600">{mailNote.text}</span>}
     </span>
+  );
+}
+
+/* ------------------------------------------------------------------------
+ * One registration as a card (phones only)
+ *
+ * Shows the same details as a table row, stacked so nothing has to scroll
+ * sideways: who they are and their check-in status on top, then their
+ * ticket, the first few form answers as "label: answer" lines, when they
+ * registered, and the ticket buttons (view / copy link / resend email).
+ * ---------------------------------------------------------------------- */
+function AttendeeCard({ row: r, columns }: { row: AttendeeRow; columns: AttendeeFieldMeta[] }) {
+  return (
+    <li className="p-4">
+      {/* Photo or initial, name and email, with the status pill on the right. */}
+      <div className="flex items-start gap-3">
+        {r.photoUrl ? (
+          <img src={r.photoUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-500">
+            {(r.name || "?").charAt(0).toUpperCase()}
+          </span>
+        )}
+
+        <div className="min-w-0 flex-1">
+          <p className="break-words font-medium text-slate-900">{r.name || "—"}</p>
+          <p className="break-all text-[13px] text-slate-500">{r.email || "—"}</p>
+        </div>
+
+        <span className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLES[r.status] ?? ""}`}>
+          {STATUS_LABELS[r.status] ?? r.status}
+        </span>
+      </div>
+
+      {/* Ticket, answers and registration time. */}
+      <dl className="mt-3 space-y-1.5 text-[13px]">
+        <div className="flex gap-2">
+          <dt className="w-24 shrink-0 text-slate-400">Ticket</dt>
+          <dd className="min-w-0 break-words text-slate-700">
+            {r.ticketTitle}
+            {r.ticketNumber && <span className="ml-2 font-mono text-[11px] text-slate-400">{r.ticketNumber}</span>}
+          </dd>
+        </div>
+
+        {columns.map((f) =>
+          r.answers[f.id] ? (
+            <div key={f.id} className="flex gap-2">
+              <dt className="w-24 shrink-0 break-words text-slate-400">{f.label}</dt>
+              <dd className="min-w-0 break-words text-slate-700">{r.answers[f.id]}</dd>
+            </div>
+          ) : null,
+        )}
+
+        <div className="flex gap-2">
+          <dt className="w-24 shrink-0 text-slate-400">Registered</dt>
+          <dd className="min-w-0 text-slate-700">{formatDateTime(new Date(r.createdAt))}</dd>
+        </div>
+      </dl>
+
+      {/* Ticket buttons, nudged left so their text lines up with the details above. */}
+      <div className="-ml-2 mt-2">
+        <TicketLinkActions ticketId={r.id} hasEmail={Boolean(r.email)} />
+      </div>
+    </li>
   );
 }
 
@@ -186,7 +252,7 @@ export function AttendeesTable({
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900">Registrations</h2>
+          <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Registrations</h2>
           <p className="mt-1 text-sm text-slate-500">
             {total === 0
               ? "No one has registered yet."
@@ -253,7 +319,7 @@ export function AttendeesTable({
                 <select
                   key={f.id}
                   aria-label={f.label}
-                  className={cn(selectClass, "max-w-[260px]", filters.answers?.[f.id] && "border-violet-400 bg-violet-50")}
+                  className={cn(selectClass, "sm:max-w-[260px]", filters.answers?.[f.id] && "border-violet-400 bg-violet-50")}
                   value={filters.answers?.[f.id] ?? ""}
                   onChange={(e) => setAnswer(f.id, e.target.value)}
                 >
@@ -301,62 +367,78 @@ export function AttendeesTable({
       )}
 
       {matching.length > 0 ? (
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">{nameLabel}</th>
-                <th className="px-4 py-3 font-medium">{emailLabel}</th>
-                <th className="px-4 py-3 font-medium">Ticket</th>
-                <th className="px-4 py-3 font-medium">Ticket link</th>
-                {columns.map((f) => (
-                  <th key={f.id} className="px-4 py-3 font-medium">
-                    {f.label}
-                  </th>
-                ))}
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Registered</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
-              {matching.slice(0, shown).map((r) => (
-                <tr key={r.id} className="transition-colors hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
-                    <span className="flex items-center gap-2.5">
-                      {r.photoUrl ? (
-                        <img src={r.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-                      ) : (
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500">
-                          {(r.name || "?").charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      {r.name || "—"}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">{r.email || "—"}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                    {r.ticketTitle}
-                    {r.ticketNumber && <span className="ml-2 font-mono text-[11px] text-slate-400">{r.ticketNumber}</span>}
-                  </td>
-                  {/* Open or copy this attendee's own ticket page. */}
-                  <td className="whitespace-nowrap px-2 py-2">
-                    <TicketLinkActions ticketId={r.id} hasEmail={Boolean(r.email)} />
-                  </td>
+        <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
+          {/*
+            Phones (below md): one card per registration.
+            The full table has 8+ columns, which on a phone meant scrolling sideways to find
+            the ticket buttons or the status. The card shows the same information stacked,
+            with the ticket buttons always in view.
+          */}
+          <ul className="divide-y divide-slate-100 bg-white md:hidden">
+            {matching.slice(0, shown).map((r) => (
+              <AttendeeCard key={r.id} row={r} columns={columns} />
+            ))}
+          </ul>
+
+          {/* Tablets and desktops (md and up): the original table, scrolling sideways if it must. */}
+          <div className="hidden overflow-x-auto overscroll-x-contain md:block">
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                <tr>
+                  <th className="px-4 py-3 font-medium">{nameLabel}</th>
+                  <th className="px-4 py-3 font-medium">{emailLabel}</th>
+                  <th className="px-4 py-3 font-medium">Ticket</th>
+                  <th className="px-4 py-3 font-medium">Ticket link</th>
                   {columns.map((f) => (
-                    <td key={f.id} title={r.answers[f.id]} className="max-w-[220px] truncate px-4 py-3 text-slate-600">
-                      {r.answers[f.id] || "—"}
-                    </td>
+                    <th key={f.id} className="px-4 py-3 font-medium">
+                      {f.label}
+                    </th>
                   ))}
-                  <td className="px-4 py-3">
-                    <span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLES[r.status] ?? ""}`}>
-                      {STATUS_LABELS[r.status] ?? r.status}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDateTime(new Date(r.createdAt))}</td>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Registered</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {matching.slice(0, shown).map((r) => (
+                  <tr key={r.id} className="transition-colors hover:bg-slate-50">
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+                      <span className="flex items-center gap-2.5">
+                        {r.photoUrl ? (
+                          <img src={r.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                        ) : (
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500">
+                            {(r.name || "?").charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        {r.name || "—"}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">{r.email || "—"}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                      {r.ticketTitle}
+                      {r.ticketNumber && <span className="ml-2 font-mono text-[11px] text-slate-400">{r.ticketNumber}</span>}
+                    </td>
+                    {/* Open or copy this attendee's own ticket page. */}
+                    <td className="whitespace-nowrap px-2 py-2">
+                      <TicketLinkActions ticketId={r.id} hasEmail={Boolean(r.email)} />
+                    </td>
+                    {columns.map((f) => (
+                      <td key={f.id} title={r.answers[f.id]} className="max-w-[220px] truncate px-4 py-3 text-slate-600">
+                        {r.answers[f.id] || "—"}
+                      </td>
+                    ))}
+                    <td className="px-4 py-3">
+                      <span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLES[r.status] ?? ""}`}>
+                        {STATUS_LABELS[r.status] ?? r.status}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDateTime(new Date(r.createdAt))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           {matching.length > shown && (
             <div className="border-t border-slate-100 bg-white p-3 text-center">
               <button

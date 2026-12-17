@@ -30,8 +30,8 @@ export function ConfirmDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-        <div className="flex items-start justify-between">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+        <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             {icon && (
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-red-600">

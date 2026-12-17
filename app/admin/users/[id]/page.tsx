@@ -57,14 +57,14 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile label="Joined" value={formatDate(profile.createdAt)} hint={authUser?.last_sign_in_at ? `Last sign-in ${formatDateTime(authUser.last_sign_in_at)}` : undefined} />
         <StatTile label="Events created" value={profile._count.events} />
         <StatTile label="Ticket sales (organizer)" value={formatNaira(grossKobo).replace("Free", "₦0")} hint={`${sold} tickets sold`} />
         <StatTile label="Tickets held" value={profile._count.tickets} />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_1.4fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1.4fr]">
         <Card title="Account management">
           <div className="space-y-5 p-5 text-sm">
             <div>

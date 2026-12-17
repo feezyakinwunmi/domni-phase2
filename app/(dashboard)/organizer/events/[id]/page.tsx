@@ -49,12 +49,14 @@ const TICKET_STATUS_STYLES: Record<string, string> = {
 
 function Stat({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: React.ReactNode; tone: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-      <div className="flex items-center gap-3">
-        <div className={`rounded-xl p-3 ${tone}`}>{icon}</div>
-        <div>
-          <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
+    // Two of these sit side by side on a phone, so the icon stacks above the numbers there
+    // and moves beside them from the sm breakpoint, where there is room.
+    <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+      <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+        <div className={`shrink-0 rounded-xl p-2.5 sm:p-3 ${tone}`}>{icon}</div>
+        <div className="min-w-0">
+          <p className="break-words text-[13px] leading-snug text-slate-500 sm:text-sm">{label}</p>
+          <p className="mt-1 break-words text-xl font-semibold text-slate-900 sm:text-2xl">{value}</p>
         </div>
       </div>
     </div>
@@ -119,7 +121,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
   const partnerPending = event.partnerApplications.filter((a) => a.status === "PENDING").length;
 
   return (
-    <main className="min-h-screen bg-slate-50 py-6">
+    <main className="min-h-screen bg-slate-50 py-2 sm:py-6">
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <Link
           href="/dashboard"
@@ -129,14 +131,30 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
           Back to Dashboard
         </Link>
 
-        <div className="flex flex-wrap items-start gap-3">
+        {/*
+          Event actions.
+          Phones: an even two-column grid so the buttons line up instead of wrapping unevenly
+          (before, "Delete" ended up alone on its own line). When there is an odd number of
+          buttons the last one spans both columns so the grid never has a gap.
+          sm and up: the original single row of buttons.
+        */}
+        <div className="grid grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2 sm:flex sm:flex-wrap sm:items-start sm:gap-3">
           {event.status === "PUBLISHED" && (
-            <Link href={`/events/${event.slug}`} target="_blank" data-press className={cn(buttonVariants({ variant: "secondary" }), "gap-2")}>
+            <Link
+              href={`/events/${event.slug}`}
+              target="_blank"
+              data-press
+              className={cn(buttonVariants({ variant: "secondary" }), "w-full gap-2 sm:w-auto")}
+            >
 <ExternalLink className="h-4 w-4" />
                 View public page
 </Link>
           )}
-          <Link href={`/organizer/events/${event.id}/edit`} data-press className={cn(buttonVariants({ variant: "secondary" }), "gap-2")}>
+          <Link
+            href={`/organizer/events/${event.id}/edit`}
+            data-press
+            className={cn(buttonVariants({ variant: "secondary" }), "w-full gap-2 sm:w-auto")}
+          >
 <Pencil className="h-4 w-4" />
               Edit
 </Link>
@@ -154,9 +172,9 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
       )}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {event.coverImage && <img src={event.coverImage} alt="" className="h-64 w-full object-cover md:h-80" />}
+        {event.coverImage && <img src={event.coverImage} alt="" className="h-48 w-full object-cover sm:h-64 md:h-80" />}
 
-        <div className="px-4 py-8 md:px-8">
+        <div className="px-4 py-6 sm:py-8 md:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <span className={`rounded-md px-3 py-1 text-xs font-semibold ${STATUS_STYLES[event.status] ?? ""}`}>
               {event.status}
@@ -168,17 +186,20 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
             )}
           </div>
 
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">{event.title}</h1>
-          {event.description && <p className="mt-4 whitespace-pre-line text-base leading-7 text-slate-600">{event.description}</p>}
+          {/* break-words: a long title or a pasted link in the description wraps instead of overflowing. */}
+          <h1 className="mt-4 break-words text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl md:text-4xl">{event.title}</h1>
+          {event.description && (
+            <p className="mt-4 whitespace-pre-line break-words text-[15px] leading-7 text-slate-600 sm:text-base">{event.description}</p>
+          )}
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Stat icon={<Ticket className="h-5 w-5" />} label="Sold / capacity" value={`${totalSold} / ${totalTickets}`} tone="bg-violet-100 text-violet-700" />
             <Stat icon={<Users className="h-5 w-5" />} label="Registrations" value={attendeeCount} tone="bg-sky-100 text-sky-700" />
             <Stat icon={<CheckCircle2 className="h-5 w-5" />} label="Checked in" value={checkedIn} tone="bg-emerald-100 text-emerald-700" />
             <Stat icon={<Wallet className="h-5 w-5" />} label="Gross revenue" value={formatNaira(totalRevenue).replace("Free", "₦0")} tone="bg-amber-100 text-amber-700" />
           </div>
 
-          <div className="mt-8 grid gap-4 rounded-2xl bg-slate-50 p-5 sm:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-4 break-words rounded-2xl bg-slate-50 p-4 sm:grid-cols-3 sm:p-5">
             <div>
               <div className="flex items-center gap-2 text-slate-400">
                 <MapPin className="h-4 w-4" />
@@ -212,12 +233,12 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
           <div className="mt-12 space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-semibold text-slate-900">Sections & tickets</h2>
+                <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Sections & tickets</h2>
                 <p className="mt-1 text-sm text-slate-500">Inventory, sales and pricing.</p>
               </div>
               <Link
                 href={`/organizer/events/${event.id}/scanner`}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700 sm:w-auto"
               >
                 <QrCode className="h-5 w-5" />
                 Scan tickets
@@ -225,22 +246,23 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
             </div>
 
             {event.sections.map((section) => (
-              <div key={section.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <h3 className="text-xl font-semibold text-slate-900">{section.title}</h3>
+              <div key={section.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:p-5">
+                <h3 className="break-words text-lg font-semibold text-slate-900 sm:text-xl">{section.title}</h3>
                 {section.description && <p className="mt-1 text-sm text-slate-600">{section.description}</p>}
 
-                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                   {section.ticketTypes.map((ticket) => {
                     const unlimited = isUnlimitedQuantity(ticket.quantity);
                     const pct = unlimited || !ticket.quantity ? 0 : Math.round((ticket.quantitySold / ticket.quantity) * 100);
                     return (
-                      <div key={ticket.id} className="rounded-xl border border-slate-200 bg-white p-5">
-                        <div className="flex items-start justify-between gap-4">
-                          <div>
-                            <h4 className="text-lg font-semibold text-slate-900">{ticket.title}</h4>
-                            {ticket.description && <p className="mt-1 text-sm text-slate-500">{ticket.description}</p>}
+                      <div key={ticket.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+                        <div className="flex items-start justify-between gap-3 sm:gap-4">
+                          {/* min-w-0 lets the ticket name wrap; the price pill keeps its size (shrink-0). */}
+                          <div className="min-w-0">
+                            <h4 className="break-words text-base font-semibold text-slate-900 sm:text-lg">{ticket.title}</h4>
+                            {ticket.description && <p className="mt-1 break-words text-sm text-slate-500">{ticket.description}</p>}
                           </div>
-                          <div className="rounded-[10px] bg-violet-100 px-3 py-1 text-sm font-semibold text-violet-700">
+                          <div className="shrink-0 whitespace-nowrap rounded-[10px] bg-violet-100 px-3 py-1 text-sm font-semibold text-violet-700">
                             {formatNaira(ticket.priceKobo)}
                           </div>
                         </div>
@@ -279,7 +301,7 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
             <div className="mt-12">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-2xl font-semibold text-slate-900">Partners & exhibitors</h2>
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Partners & exhibitors</h2>
                   <p className="mt-1 text-sm text-slate-500">
                     {event.partnerApplications.length === 0
                       ? "No applications yet. Share your event link with #partner at the end to send businesses straight to your packages."
@@ -288,9 +310,9 @@ export default async function OrganizerEventPage({ params, searchParams }: Event
                 </div>
               </div>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {event.partnerPackages.map((p) => (
-                  <div key={p.id} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+                  <div key={p.id} className="min-w-0 break-words rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
                     <p className="font-medium text-slate-900">{p.title}</p>
                     <p className="text-xs text-slate-500">
                       {p.quantityTaken}

@@ -32,7 +32,7 @@ export function ProfileForm({ initial }: { initial: { fullName: string; phone: s
         });
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="fullName">Name</Label>
           <Input id="fullName" value={fullName} maxLength={80} onChange={(e) => setFullName(e.target.value)} />

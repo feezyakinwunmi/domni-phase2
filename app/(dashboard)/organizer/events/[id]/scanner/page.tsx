@@ -91,8 +91,9 @@ export default function ScannerPage() {
         <ArrowLeft className="h-4 w-4" /> Back to event
       </Link>
 
-      <div className="mb-4 flex items-end justify-between">
-        <h1 className="text-3xl font-semibold">Ticket scanner</h1>
+      {/* flex-wrap: on narrow phones the "Admitted" counter drops under the title instead of squashing it. */}
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <h1 className="text-2xl font-semibold sm:text-3xl">Ticket scanner</h1>
         <p className="text-sm text-slate-500">
           Admitted this session: <strong className="text-slate-900">{admitted}</strong>
         </p>

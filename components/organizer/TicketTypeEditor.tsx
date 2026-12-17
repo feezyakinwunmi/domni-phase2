@@ -89,10 +89,11 @@ export function TicketTypeEditor({
   };
 
   return (
-    <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+    // Slightly tighter padding on phones: this box already sits inside a padded section card.
+    <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 sm:p-4">
       <div className="flex items-start gap-2">
         {count > 1 && <MoveButtons index={index} count={count} onMove={onMove} className="mt-7" />}
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Label>Ticket name</Label>
           <CreatableSelect
             value={ticketType.title}
@@ -127,9 +128,16 @@ export function TicketTypeEditor({
         </p>
       )}
 
+      {/*
+        Ticket settings.
+        Phones: price and quantity side by side, then "Max per buyer" and "Perks" on full rows
+        (before, "Max per buyer" sat alone with an empty space beside it).
+        sm and up: all four in one row.
+      */}
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
-          <div className="flex items-center justify-between gap-2">
+          {/* flex-wrap: in a half-width phone column the Free / Unlimited switch can drop under the label. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <Label>Price (₦)</Label>
             <QuickToggle label="Free" checked={isFree} onChange={(on) => onChange({ price: on ? "0" : "" })} />
           </div>
@@ -150,7 +158,8 @@ export function TicketTypeEditor({
           )}
         </div>
         <div>
-          <div className="flex items-center justify-between gap-2">
+          {/* flex-wrap: in a half-width phone column the Free / Unlimited switch can drop under the label. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <Label>Quantity</Label>
             <QuickToggle
               label="Unlimited"
@@ -173,7 +182,7 @@ export function TicketTypeEditor({
             />
           )}
         </div>
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <Label>Max per buyer</Label>
           <Input
             type="number"

@@ -131,7 +131,7 @@ export function CampaignForm({ initialData }: CampaignFormProps) {
       <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
         <p className="text-xs font-semibold text-slate-400">Campaign details</p>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Label htmlFor="title">Campaign name</Label>
             <Input id="title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Best New Artiste" />

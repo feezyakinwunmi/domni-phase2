@@ -188,7 +188,7 @@ export function PartnerPackagesEditor({ packages, onChange, tabLabel, onTabLabel
       </div>
 
       {/* Preset library */}
-      <div className="mt-5 grid gap-3 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-4">
         {(["SPONSORSHIP", "EXHIBITION", "ADVERTISING", "VENDOR"] as const).map((cat) => {
           const Icon = CATEGORY_ICONS[cat];
           return (
@@ -276,7 +276,7 @@ export function PartnerPackagesEditor({ packages, onChange, tabLabel, onTabLabel
 
                 {open && (
                   <div className="space-y-5 border-t border-slate-100 p-4">
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <Label>Type</Label>
                         <select
@@ -310,7 +310,7 @@ export function PartnerPackagesEditor({ packages, onChange, tabLabel, onTabLabel
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                       {pkg.pricingModel !== "ON_REQUEST" && (
                         <div>
                           <Label>
@@ -365,7 +365,7 @@ export function PartnerPackagesEditor({ packages, onChange, tabLabel, onTabLabel
 
                     <div>
                       <Label>Booking</Label>
-                      <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {[
                           { v: true, t: "Review applications first", h: "You approve each partner, then they pay. Best for sponsors." },
                           { v: false, t: "Book & pay instantly", h: "Businesses pay right away. Best for stands & stalls." },
@@ -390,7 +390,7 @@ export function PartnerPackagesEditor({ packages, onChange, tabLabel, onTabLabel
                       </div>
                     </div>
 
-                    <div className="grid gap-2 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                       <Toggle checked={pkg.highlight} onChange={(highlight) => update(pkg.id, { highlight })} label="Highlight" hint={`Shown as "Most popular"`} />
                       <Toggle checked={pkg.logoOnTicket} onChange={(logoOnTicket) => update(pkg.id, { logoOnTicket })} label="Logo on tickets" hint="Printed on every attendee ticket" />
                       <Toggle checked={pkg.showOnEventPage} onChange={(showOnEventPage) => update(pkg.id, { showOnEventPage })} label="Logo on event page" hint="In the sponsors & exhibitors wall" />

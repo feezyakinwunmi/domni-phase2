@@ -130,19 +130,20 @@ export function TicketCustomizeModal({ value, templateKey, sample, onSave, onClo
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm sm:p-4" role="dialog" aria-modal="true" aria-label="Ticket design studio">
       <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <div>
+        {/* Header, preview, settings and footer use px-4 on phones and px-6 from sm up. */}
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6">
+          <div className="min-w-0">
             <h2 className="text-lg font-semibold text-ink-800">Design studio</h2>
             <p className="text-xs text-slate-500">Changes preview live. Nothing is saved until you click Apply.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-slate-100" aria-label="Close">
+          <button type="button" onClick={onClose} className="shrink-0 rounded-full p-1.5 hover:bg-slate-100" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[1fr_minmax(0,460px)] lg:overflow-hidden">
+        <div className="grid grid-cols-1 min-h-0 flex-1 overflow-y-auto lg:grid-cols-[1fr_minmax(0,460px)] lg:overflow-hidden">
           {/* Live preview */}
-          <div className="order-first flex items-start justify-center bg-[radial-gradient(circle_at_30%_20%,#ede9fe,transparent_60%),#f1f5f9] p-6 lg:order-last lg:overflow-y-auto">
+          <div className="order-first flex items-start justify-center bg-[radial-gradient(circle_at_30%_20%,#ede9fe,transparent_60%),#f1f5f9] p-4 sm:p-6 lg:order-last lg:overflow-y-auto">
             <div className="lg:sticky lg:top-0">
               <ScaledTicket
                 templateKey={templateKey}
@@ -154,7 +155,7 @@ export function TicketCustomizeModal({ value, templateKey, sample, onSave, onClo
           </div>
 
           {/* Controls */}
-          <div className="space-y-6 p-6 lg:overflow-y-auto">
+          <div className="space-y-6 p-4 sm:p-6 lg:overflow-y-auto">
             <Section title="Logo">
               <div className="flex items-center gap-3">
                 {draft.logoUrl && <img src={draft.logoUrl} alt="" className="h-11 w-11 rounded-lg border object-cover" />}
@@ -356,7 +357,8 @@ export function TicketCustomizeModal({ value, templateKey, sample, onSave, onClo
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-6 py-4">
+        {/* flex-wrap: on a narrow phone "Reset all" moves above Cancel / Apply instead of crowding them. */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-4 sm:px-6">
           <button type="button" onClick={() => setDraft({})} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800">
             <RotateCcw className="h-3.5 w-3.5" /> Reset all
           </button>

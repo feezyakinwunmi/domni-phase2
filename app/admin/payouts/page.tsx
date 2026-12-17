@@ -90,7 +90,7 @@ export default async function AdminPayoutsPage() {
         description="Sales with a connected payout account settle straight to the organizer's bank via Paystack. Anything that settled to DOMN9 must be transferred manually."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile label="Organizer sales (gross)" value={compactNaira(totals.gross)} />
         <StatTile label="DOMN9 fees" value={compactNaira(totals.fees)} />
         <StatTile label="Paid directly to organizers" value={compactNaira(totals.direct)} hint="Settled by Paystack split" />

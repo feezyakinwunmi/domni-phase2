@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { compactNaira } from "@/lib/admin-format";
+import { cn } from "@/lib/utils";
 
 /** Validated single-series hue (passes lightness/chroma/contrast on white). */
 const BAR = "#6D5AE6";
@@ -16,6 +17,23 @@ function niceMax(v: number) {
 
 function shortDay(iso: string) {
   return new Date(`${iso}T12:00:00`).toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+}
+
+/**
+ * Where to put the hover tooltip for bar `index` out of `count` bars.
+ *
+ * Normally the tooltip is centred over its bar. On a phone the chart is narrow,
+ * so a centred tooltip over one of the first or last few bars hangs off the
+ * edge of the screen. Near the left edge we pin the tooltip's left side to the
+ * bar instead, and near the right edge we pin its right side, so it always
+ * stays inside the chart.
+ */
+function tooltipAlign(index: number, count: number): { left: string; className: string } {
+  const centre = (index + 0.5) / count;
+
+  if (centre < 0.2) return { left: `${(index / count) * 100}%`, className: "translate-x-0" };
+  if (centre > 0.8) return { left: `${((index + 1) / count) * 100}%`, className: "-translate-x-full" };
+  return { left: `${centre * 100}%`, className: "-translate-x-1/2" };
 }
 
 /**
@@ -74,7 +92,7 @@ export function ColumnChart({
             ))}
           </div>
 
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             {/* recessive hairline grid */}
             <div className="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden="true">
               {ticks.map((t) => (
@@ -94,6 +112,8 @@ export function ColumnChart({
                   type="button"
                   className="group relative flex h-full flex-1 items-end justify-center outline-none"
                   onMouseEnter={() => setActive(i)}
+                  // Phones have no hover, so a tap on a bar shows its tooltip too.
+                  onClick={() => setActive(i)}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
                   aria-label={`${shortDay(d.day)}: ${format(d.value)}`}
@@ -110,8 +130,11 @@ export function ColumnChart({
 
               {active !== null && (
                 <div
-                  className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-ink-800 px-2.5 py-1.5 text-xs text-white shadow-lg"
-                  style={{ left: `${((active + 0.5) / data.length) * 100}%` }}
+                  className={cn(
+                    "pointer-events-none absolute -top-2 z-10 -translate-y-full whitespace-nowrap rounded-lg bg-ink-800 px-2.5 py-1.5 text-xs text-white shadow-lg",
+                    tooltipAlign(active, data.length).className,
+                  )}
+                  style={{ left: tooltipAlign(active, data.length).left }}
                 >
                   <span className="text-white/60">{shortDay(data[active].day)}</span>{" "}
                   <span className="font-semibold">{format(data[active].value)}</span>

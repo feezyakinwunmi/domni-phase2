@@ -42,14 +42,15 @@ export default async function EditCampaignPage({ params }: EditCampaignPageProps
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
+      {/* Title and Back button: the title can wrap (min-w-0 + break-words) and Back keeps its size. */}
+      <div className="mb-6 flex items-start justify-between gap-3 sm:items-center sm:gap-4">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-violet-600">Edit campaign</p>
-          <h1 className="mt-1 text-3xl font-semibold text-slate-900">{campaign.title}</h1>
+          <h1 className="mt-1 break-words text-2xl font-semibold text-slate-900 sm:text-3xl">{campaign.title}</h1>
         </div>
         <Link
           href={`/organizer/voting/${campaign.id}`}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          className="shrink-0 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
         >
           ← Back
         </Link>

@@ -33,13 +33,14 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-24 grid gap-6 border-t border-slate-200 py-8 first:border-t-0 first:pt-0 lg:grid-cols-[260px_1fr]">
+    <section id={id} className="scroll-mt-24 grid grid-cols-1 gap-6 border-t border-slate-200 py-8 first:border-t-0 first:pt-0 lg:grid-cols-[260px_1fr]">
       <div>
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">{icon}</div>
         <h2 className="mt-3 font-display text-lg font-semibold text-ink-800">{title}</h2>
         <p className="mt-1 text-sm text-slate-500">{description}</p>
       </div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">{children}</div>
+      {/* Form card: a little less padding on phones so the fields get more of the width. */}
+      <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">{children}</div>
     </section>
   );
 }
@@ -118,7 +119,7 @@ export default async function OrganizerSettingsPage() {
                 <p className="text-xs text-slate-500">per month</p>
               </div>
             </div>
-            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+            <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {PRO_PERKS.map((perk) => (
                 <li key={perk} className="flex items-start gap-2.5 text-sm text-slate-700">
                   <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-500" />

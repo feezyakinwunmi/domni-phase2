@@ -32,14 +32,14 @@ export default async function AdminProPage() {
     <>
       <PageHeader title="Pro subscribers" description="Who's on Pro, who paid for it, and what it has earned." />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile label="Active Pro accounts" value={proUsers.length} />
         <StatTile label="Paid upgrades (all time)" value={totals._count} />
         <StatTile label="Pro revenue (all time)" value={compactNaira(totals._sum.amountKobo ?? 0)} />
         <StatTile label="Last 30 days" value={compactNaira(last30._sum.amountKobo ?? 0)} hint={`${last30._count} upgrade(s)`} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Pro accounts">
           <Table head={["Account", "Since", "Source", "Events", ""]} empty="No Pro accounts yet.">
             {proUsers.map((u) => (

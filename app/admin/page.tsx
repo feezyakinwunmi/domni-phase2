@@ -99,7 +99,7 @@ export default async function AdminOverviewPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile label="Sales volume (tickets, votes, partners)" value={compactNaira(Number(sales?.gross ?? 0))} hint={`${Number(sales?.count ?? 0).toLocaleString()} paid orders`} />
         <StatTile label="DOMN9 fees earned" value={compactNaira(Number(sales?.fees ?? 0))} hint="From tickets, votes & partner packages" />
         <StatTile label="Pro revenue" value={compactNaira(Number(pro?.gross ?? 0))} hint={`${proUsers} active Pro account(s)`} />
@@ -110,7 +110,7 @@ export default async function AdminOverviewPage() {
         <StatTile label="Open issues" value={alerts.length} tone={alerts.length ? "warning" : "default"} hint={alerts.length ? "See alerts above" : "All clear"} />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Revenue per day">
           <ColumnChart data={revenue} kind="naira" label="Revenue" />
         </Card>
@@ -119,7 +119,7 @@ export default async function AdminOverviewPage() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card title="Latest transactions" action={<Link href="/admin/transactions" className="text-sm font-medium text-violet-600 hover:underline">View all</Link>}>
           <Table head={["Type", "Amount", "Status", "When"]} empty="No transactions yet.">
             {recentTx.map((t) => (
@@ -139,12 +139,13 @@ export default async function AdminOverviewPage() {
           <ul className="divide-y divide-slate-100">
             {recentUsers.map((u) => (
               <li key={u.id}>
-                <Link href={`/admin/users/${u.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50">
+                <Link href={`/admin/users/${u.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 sm:px-5">
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-ink-800">{u.fullName || u.email}</span>
                     <span className="block truncate text-xs text-slate-400">{u.email}</span>
                   </span>
-                  <span className="flex gap-1.5">
+                  {/* shrink-0: the name and email get cut short with "…", never the role badges. */}
+                  <span className="flex shrink-0 gap-1.5">
                     <Badge tone={STATUS_TONE[u.role]}>{u.role}</Badge>
                     {u.plan === "PRO" && <Badge tone="violet">PRO</Badge>}
                   </span>

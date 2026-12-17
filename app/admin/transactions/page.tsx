@@ -48,7 +48,7 @@ export default async function AdminTransactionsPage({ searchParams }: { searchPa
     <>
       <PageHeader title="Transactions" description="Every payment: tickets, votes and Pro upgrades." />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatTile label="Matching transactions" value={total.toLocaleString()} />
         <StatTile label="Successful in this view" value={sums._count.toLocaleString()} />
         <StatTile label="Successful volume" value={compactNaira(sums._sum.amountKobo ?? 0)} />

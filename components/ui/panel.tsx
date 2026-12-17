@@ -4,9 +4,11 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div>
-        <h1 className="font-display text-2xl font-medium tracking-[-0.01em] text-ink-800 md:text-[28px]">{title}</h1>
+    // On phones the title block and the action buttons stack; from md up they sit side by side.
+    // min-w-0 + break-words let a long event or campaign title wrap instead of pushing the page wider.
+    <div className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0">
+        <h1 className="break-words font-display text-2xl font-medium tracking-[-0.01em] text-ink-800 md:text-[28px]">{title}</h1>
         {description && <p className="mt-1.5 text-sm text-slate-500">{description}</p>}
       </div>
       {actions}
@@ -26,19 +28,33 @@ export function StatTile({
   tone?: "default" | "warning";
 }) {
   return (
-    <div className={cn("rounded-2xl border bg-white p-5", tone === "warning" ? "border-amber-200" : "border-slate-200")}>
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 font-display text-[28px] font-medium leading-none tabular-nums text-ink-800">{value}</p>
-      {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
+    // Stat tiles sit two to a row on phones, so they use tighter padding and a slightly smaller
+    // number there, then grow back to the full desktop size from the sm breakpoint.
+    // min-w-0 + break-words stop a long label or amount from stretching the grid column.
+    <div
+      className={cn(
+        "min-w-0 rounded-2xl border bg-white p-4 sm:p-5",
+        tone === "warning" ? "border-amber-200" : "border-slate-200",
+      )}
+    >
+      <p className="break-words text-[13px] leading-snug text-slate-500 sm:text-sm">{label}</p>
+
+      <p className="mt-2 break-words font-display text-2xl font-medium leading-none tabular-nums text-ink-800 sm:text-[28px]">
+        {value}
+      </p>
+
+      {hint && <p className="mt-2 break-words text-xs text-slate-500">{hint}</p>}
     </div>
   );
 }
 
 export function Card({ title, action, children, className }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-2xl border border-slate-200 bg-white", className)}>
+    // min-w-0 matters when a Card sits inside a grid or flex row: without it a wide table inside
+    // the card (which scrolls sideways on its own) would force the whole page wider than the phone.
+    <section className={cn("min-w-0 rounded-2xl border border-slate-200 bg-white", className)}>
       {title && (
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
           <h2 className="text-[15px] font-medium text-ink-800">{title}</h2>
           {action}
         </div>
@@ -82,12 +98,14 @@ export const STATUS_TONE: Record<string, keyof typeof BADGE_TONES> = {
 export function Table({ head, children, empty }: { head: React.ReactNode[]; children: React.ReactNode; empty?: string }) {
   const hasRows = Array.isArray(children) ? children.length > 0 : !!children;
   return (
-    <div className="overflow-x-auto">
+    // Tables scroll sideways inside their card on small screens instead of breaking the layout.
+    // overscroll-x-contain keeps a sideways swipe from also swiping the browser back a page.
+    <div className="overflow-x-auto overscroll-x-contain">
       <table className="min-w-full text-sm">
         <thead>
           <tr className="border-b border-slate-100 text-left text-xs text-slate-400">
             {head.map((h, i) => (
-              <th key={i} className="whitespace-nowrap px-5 py-3 font-medium">
+              <th key={i} className="whitespace-nowrap px-4 py-3 font-medium sm:px-5">
                 {h}
               </th>
             ))}
@@ -101,7 +119,7 @@ export function Table({ head, children, empty }: { head: React.ReactNode[]; chil
 }
 
 export function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={cn("whitespace-nowrap px-5 py-3 text-slate-600", className)}>{children}</td>;
+  return <td className={cn("whitespace-nowrap px-4 py-3 text-slate-600 sm:px-5", className)}>{children}</td>;
 }
 
 /** Plain GET form: filters live in the URL, so views are shareable and server-rendered. */
@@ -116,7 +134,8 @@ export function FilterBar({
 }) {
   return (
     <form className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4" role="search">
-      <div className="relative min-w-[220px] flex-1">
+      {/* The search box takes a full row on phones (basis-full) and shares the row from sm up. */}
+      <div className="relative min-w-0 flex-1 basis-full sm:min-w-[220px] sm:basis-auto">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
           name="q"
@@ -126,7 +145,12 @@ export function FilterBar({
         />
       </div>
       {selects.map((s) => (
-        <select key={s.name} name={s.name} defaultValue={s.value ?? ""} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm">
+        <select
+          key={s.name}
+          name={s.name}
+          defaultValue={s.value ?? ""}
+          className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm sm:flex-none"
+        >
           {s.options.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -161,7 +185,8 @@ export function Pagination({
   };
 
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm text-slate-500">
+    // flex-wrap lets the result count and the Prev / Next buttons stack on very narrow screens.
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-500 sm:px-5">
       <span>
         {total.toLocaleString()} result{total === 1 ? "" : "s"} · page {page} of {pages}
       </span>

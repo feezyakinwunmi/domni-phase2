@@ -36,7 +36,7 @@ export default async function VotingDashboardPage() {
 </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile label="Campaigns" value={campaigns.length} />
         <StatTile label="Live now" value={live} />
         <StatTile label="Total votes" value={totalVotes.toLocaleString()} />
@@ -55,7 +55,7 @@ Create a campaign
 </Link>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {campaigns.map((c) => {
             const votes = votesOf(c);
             const leader = c.nominees[0];
@@ -64,17 +64,20 @@ Create a campaign
               <Link
                 key={c.id}
                 href={`/organizer/voting/${c.id}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-violet-200 hover:shadow-soft"
+                className="group min-w-0 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-violet-200 hover:shadow-soft sm:p-5"
               >
+                {/* Title wraps (min-w-0 + break-words); the status badge keeps its size. */}
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-semibold text-ink-800 group-hover:text-violet-700">{c.title}</h3>
-                  <Badge tone={status[1]}>{status[0]}</Badge>
+                  <h3 className="min-w-0 break-words font-semibold text-ink-800 group-hover:text-violet-700">{c.title}</h3>
+                  <span className="shrink-0">
+                    <Badge tone={status[1]}>{status[0]}</Badge>
+                  </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
                   {c.nominees.length} nominees · {formatNaira(c.pricePerVoteKobo)} per vote · closes {formatDateTime(c.endsAt)}
                 </p>
 
-                <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
                   <span className="flex min-w-0 items-center gap-2 text-sm">
                     <Trophy className="h-4 w-4 flex-shrink-0 text-amber-500" />
                     <span className="truncate text-slate-600">
@@ -87,7 +90,7 @@ Create a campaign
                       )}
                     </span>
                   </span>
-                  <span className="flex items-center gap-1 text-sm font-semibold text-ink-800">
+                  <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-ink-800">
                     {votes.toLocaleString()} votes <ArrowRight className="h-4 w-4 text-slate-400 transition" />
                   </span>
                 </div>

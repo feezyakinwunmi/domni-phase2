@@ -375,7 +375,7 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
       <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-soft">
         <p className="text-xs font-semibold text-slate-400">Event details</p>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Label htmlFor="event-title">Event name</Label>
             <Input id="event-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Founders' Night 2026" />
@@ -506,7 +506,7 @@ export function EventForm({ initialData, plan = "FREE", templates }: EventFormPr
           <p className="mt-0.5 text-[13px] text-slate-500">
             Covers the DOMN9 fee and Paystack&apos;s card fee on paid tickets.
           </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {FEE_OPTIONS.map((o) => {
               const active = details.feesPaidBy === o.value;
               return (
